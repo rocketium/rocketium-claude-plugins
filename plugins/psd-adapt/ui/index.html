@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PSD Adapt</title>
+<style>
+body{margin:0}
+a{color:#B0532F}a:hover{color:#8F3F22}
+.pa{--sans:'Anthropic Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;--serif:'Anthropic Serif','Source Serif 4', 'New York', Georgia, serif;--mono:'Anthropic Mono','JetBrains Mono','SF Mono', Menlo, monospace;font-family:var(--sans);-webkit-font-smoothing:antialiased;transition:background-color .2s}
+.pa-light{--chat:#FAF9F5;--panel:#FFFFFF;--well:#F5F4ED;--well-2:#F0EEE6;--line:rgba(31,30,29,0.12);--line-strong:rgba(31,30,29,0.26);--text:#141413;--text-2:#5E5D59;--text-3:#73726C;--accent:#D97757;--accent-soft:rgba(217,119,87,0.12);--accent-text:#B0532F;--btn:#141413;--btn-text:#FAF9F5;--btn-2:rgba(115,114,108,0.10);--ok:#3F7A2E;--ok-soft:rgba(85,138,66,0.13);--warn:#8A6410;--warn-soft:rgba(201,168,45,0.16);--err:#B3372E;--err-soft:rgba(179,55,46,0.10);--l-bg:#ECEAE2;--l-bg-bar:#CFCBBD;--l-photo:#8FC2B2;--l-photo-edge:#4F9584;--l-photo-bar:#B9B4A4;--l-text:#A8A0EA;--l-text-edge:#6C62CF;--l-claim:#F0C674;--l-claim-edge:#C99A33;--l-logo:#2E2E2B;--l-logo-edge:#000000;--l-cta:#E06A44;--l-cta-edge:#B24A28;--shadow:0 1px 2px rgba(20,20,19,0.04),0 10px 30px rgba(20,20,19,0.06)}
+.pa-dark{--chat:#262624;--panel:#30302E;--well:#262624;--well-2:#1F1E1D;--line:rgba(222,220,209,0.12);--line-strong:rgba(222,220,209,0.26);--text:#FAF9F5;--text-2:#C2C0B6;--text-3:#9C9A92;--accent:#D97757;--accent-soft:rgba(217,119,87,0.16);--accent-text:#EBA088;--btn:#FAF9F5;--btn-text:#141413;--btn-2:rgba(222,220,209,0.08);--ok:#8DBF78;--ok-soft:rgba(141,191,120,0.14);--warn:#E2C25E;--warn-soft:rgba(226,194,94,0.13);--err:#EE8A80;--err-soft:rgba(238,138,128,0.13);--l-bg:#3A3936;--l-bg-bar:#57554F;--l-photo:#3F8573;--l-photo-edge:#6DB8A4;--l-photo-bar:#5C5A54;--l-text:#6A61C9;--l-text-edge:#A39BF0;--l-claim:#B8903F;--l-claim-edge:#E6C277;--l-logo:#ECEAE2;--l-logo-edge:#FFFFFF;--l-cta:#E06A44;--l-cta-edge:#F39A7B;--shadow:0 1px 2px rgba(0,0,0,0.2),0 10px 30px rgba(0,0,0,0.25)}
+.pa button{font-family:inherit;cursor:pointer;transition:transform .12s cubic-bezier(.2,.8,.2,1),filter .15s,background-color .15s,box-shadow .15s,opacity .15s}
+.pa button:not(:disabled):hover{filter:brightness(0.95)}
+.pa-dark button:not(:disabled):hover{filter:brightness(1.18)}
+.pa button:not(:disabled):active{transform:scale(.97)}
+.pa button[data-a="pickPsd"]:not(:disabled):active{transform:scale(.995)}
+.pa article{transition:border-color .2s,box-shadow .2s}
+.pa article:hover{box-shadow:0 2px 10px rgba(20,20,19,0.07)}
+.pa button:disabled{cursor:not-allowed}
+.pa input,.pa select,.pa textarea{font-family:inherit}
+.pa :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pa-spin{animation:pa-spin .9s linear infinite}
+.pa-shim{background:linear-gradient(90deg,var(--well-2) 0%,var(--line-strong) 50%,var(--well-2) 100%);background-size:200% 100%;animation:pa-sh 1.3s linear infinite}
+@keyframes pa-spin{to{transform:rotate(360deg)}}
+@keyframes pa-sh{from{background-position:200% 0}to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.pa-spin,.pa-shim{animation:none}}
+details[open] .chev{transform:rotate(180deg)}
+summary::-webkit-details-marker{display:none}
+.pa .gal{-webkit-mask-image:linear-gradient(#000 calc(100% - 72px),transparent);mask-image:linear-gradient(#000 calc(100% - 72px),transparent)}
+.pa .galwrap.end .gal{-webkit-mask-image:none;mask-image:none}
+.pa .galmore{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 11px;border-radius:99px;background:var(--panel);border:1px solid var(--line);box-shadow:0 2px 8px rgba(20,20,19,.08);font-size:12px;font-weight:500;color:var(--text-2);pointer-events:none;transition:opacity .2s}
+.pa .galwrap.end .galmore{opacity:0}
+.pa .thumb-hint{position:absolute;right:10px;bottom:10px;display:flex;align-items:center;gap:5px;height:26px;padding:0 9px;border-radius:8px;background:var(--panel);color:var(--text);font-size:12px;font-weight:500;box-shadow:0 1px 3px rgba(20,20,19,.12);opacity:0;transform:translateY(3px);transition:opacity .15s,transform .15s}
+.pa .thumb:hover .thumb-hint,.pa .thumb:focus-visible .thumb-hint{opacity:1;transform:none}
+.pa .thumb:not(:disabled):hover{filter:none}
+.pa .thumb:not(:disabled):active{transform:none}
+.drop-on{border-color:var(--accent)!important;background:var(--accent-soft)!important}
+.ed-l{touch-action:none;cursor:move}
+.ed-h{position:absolute;width:7px;height:7px;background:var(--panel);border:1.5px solid var(--accent);z-index:5}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function () {
+'use strict';
+var T = new URLSearchParams(location.search).get('t') || '';
+var S = { stage: 'inputs', sizes: '', rows: [], refFiles: [], briefs: [], sizeSrc: {} };
+var L = { custom: '', customErr: false, refOpen: false, linkOpen: false, linkText: '', edit: null, items: null, sel: null, toolOpen: false, lastDel: null, askText: '', askSent: false, copied: false, uploading: '', loaded: false };
+var ver = -1, lost = 0;
+var root = document.getElementById('app');
+
+// ---------- helpers ----------
+function esc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+// the page only trusts what it can check: sizes like 300x250, number-only boxes, known kinds
+var SIZE = /^\d{1,5}x\d{1,5}$/, KINDS = { photo: 1, logo: 1, text: 1, button: 1, shape: 1, other: 1 };
+function num(v) { v = Number(v); return isFinite(v) ? v : 0; }
+function clean(st) {
+  st.rows = (Array.isArray(st.rows) ? st.rows : []).filter(function (r) { return r && SIZE.test(String(r.name)); }).map(function (r) {
+    var wh = String(r.name).split('x');
+    r.w = +wh[0]; r.h = +wh[1];
+    r.items = (Array.isArray(r.items) ? r.items : []).filter(function (it) { return it && Array.isArray(it.box) && it.box.length === 4; }).map(function (it) {
+      it.box = it.box.map(num); it.kind = KINDS[it.kind] ? it.kind : 'other'; it.key = String(it.key || ''); return it;
+    });
+    return r;
+  });
+  return st;
+}
+function dims(n) { return esc(n).replace('x', '×'); }
+function parseSizes(s) { var out = [], re = /(\d{2,5})\s*[x×X*]\s*(\d{2,5})/g, m; while ((m = re.exec(s))) { var nm = m[1] + 'x' + m[2]; if (out.indexOf(nm) < 0) out.push(nm); } return out; }
+function wh(n) { var p = n.split('x'); return { w: +p[0], h: +p[1] }; }
+function act(action, data) { return fetch('/action?t=' + T, { method: 'POST', body: JSON.stringify({ action: action, data: data || {} }) }); }
+function upload(file) {
+  return fetch('/upload?t=' + T + '&name=' + encodeURIComponent(file.name), { method: 'POST', body: file }).then(function (r) { return r.json(); });
+}
+function rowOf(name) { for (var i = 0; i < S.rows.length; i++) if (S.rows[i].name === name) return S.rows[i]; return null; }
+var KIND = { photo: 'var(--l-photo)', logo: 'var(--l-logo)', text: 'var(--l-text)', button: 'var(--l-cta)', shape: 'var(--l-claim)', other: 'var(--l-claim)' };
+var EDGE = { photo: 'var(--l-photo-edge)', logo: 'var(--l-logo-edge)', text: 'var(--l-text-edge)', button: 'var(--l-cta-edge)', shape: 'var(--l-claim-edge)', other: 'var(--l-claim-edge)' };
+var KNAME = { photo: 'Product photo', logo: 'Logo', text: 'Text', button: 'Button', shape: 'Shape', other: 'Layer' };
+function pct(v, of) { return (v / of * 100).toFixed(2); }
+// Striped area: canvas the background picture does not cover (Photoshop extends it).
+function extRects(row) {
+  if (row.fill === false) return [];
+  var bg = null; (row.items || []).forEach(function (i) { if (i.role === 'background' && !i.hidden) bg = i; });
+  if (!bg) return [];
+  var W = row.w, H = row.h, x0 = Math.max(0, bg.box[0]), y0 = Math.max(0, bg.box[1]), x1 = Math.min(W, bg.box[0] + bg.box[2]), y1 = Math.min(H, bg.box[1] + bg.box[3]), out = [];
+  if (x1 <= x0 || y1 <= y0) return [{ x: 0, y: 0, w: 100, h: 100 }];
+  if (y0 > 0) out.push({ x: 0, y: 0, w: 100, h: +pct(y0, H) });
+  if (y1 < H) out.push({ x: 0, y: +pct(y1, H), w: 100, h: +pct(H - y1, H) });
+  if (x0 > 0) out.push({ x: 0, y: +pct(y0, H), w: +pct(x0, W), h: +pct(y1 - y0, H) });
+  if (x1 < W) out.push({ x: +pct(x1, W), y: +pct(y0, H), w: +pct(W - x1, W), h: +pct(y1 - y0, H) });
+  return out;
+}
+function clipBox(b, W, H) { var x0 = Math.max(0, b[0]), y0 = Math.max(0, b[1]), x1 = Math.min(W, b[0] + b[2]), y1 = Math.min(H, b[1] + b[3]); return x1 > x0 && y1 > y0 ? [x0, y0, x1 - x0, y1 - y0] : null; }
+function frameSize(w, h, maxW, maxH) { var sc = Math.min(maxW / w, maxH / h); return { fw: Math.max(6, Math.round(w * sc)), fh: Math.max(5, Math.round(h * sc)) }; }
+function sketch(row, maxW, maxH, o) {
+  o = o || {}; var f = frameSize(row.w, row.h, maxW, maxH), bar = o.thin ? '1px, transparent 1px 5px' : '1.5px, transparent 1.5px 7px', inner = '';
+  extRects(row).forEach(function (e) { inner += '<div style="position:absolute;left:' + e.x + '%;top:' + e.y + '%;width:' + e.w + '%;height:' + e.h + '%;background:repeating-linear-gradient(135deg, var(--l-photo-bar) 0 ' + bar + ')"></div>'; });
+  (row.items || []).forEach(function (it) {
+    if (it.hidden) return; var b = clipBox(it.box, row.w, row.h); if (!b) return;
+    inner += '<div style="position:absolute;left:' + pct(b[0], row.w) + '%;top:' + pct(b[1], row.h) + '%;width:' + pct(b[2], row.w) + '%;height:' + pct(b[3], row.h) + '%;background:' + (KIND[it.kind] || KIND.other) + ';box-shadow:inset 0 0 0 1px ' + (EDGE[it.kind] || EDGE.other) + ';border-radius:' + (it.kind === 'button' ? 99 : 1) + 'px"></div>';
+  });
+  return '<div class="' + (o.cls || '') + '" style="position:relative;width:' + f.fw + 'px;height:' + f.fh + 'px;border-radius:' + (o.r == null ? 3 : o.r) + 'px;overflow:hidden;background:' + (o.bg || 'var(--l-bg)') + ';box-shadow:' + (o.shadow || '0 0 0 1px var(--line), 0 4px 12px rgba(20,20,19,0.08)') + ';opacity:' + (o.op == null ? 1 : o.op) + '">' + (o.empty ? '' : inner) + '</div>';
+}
+var I = {
+  check: function (s, w) { return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 3) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>'; },
+  x: function (s) { return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>'; },
+  arrow: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>',
+  back: function (s) { return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>'; },
+  file: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--text-3); flex: none"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z"></path><path d="M14 3v5h5"></path></svg>',
+  link: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--text-3); flex: none"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"></path><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"></path></svg>',
+  warn: function (s) { return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--warn); flex: none"><path d="M12 4l9 16H3l9-16z"></path><path d="M12 10v4M12 17v.5"></path></svg>'; },
+  folder: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"></path></svg>',
+  spin: function (s) { return '<span class="pa-spin" style="width:' + s + 'px;height:' + s + 'px;border-radius:50%;border:2px solid var(--line-strong);border-top-color:var(--accent);box-sizing:border-box;display:inline-block;flex:none"></span>'; }
+};
+var B2 = 'border: 0; background: var(--btn-2); color: var(--text); font-weight: 500';
+var BTN = 'border: 0; background: var(--btn); color: var(--btn-text); font-weight: 500';
+function footer(inner, extra) { return '<footer style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 16px 14px 20px; border-top: 1px solid var(--line)' + (extra || '') + '">' + inner + '</footer>'; }
+function primary(label, a, disabled) { return '<button type="button" data-a="' + a + '"' + (disabled ? ' disabled' : '') + ' style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 18px; border-radius: 10px; ' + BTN + '; font-size: 14px; opacity: ' + (disabled ? 0.35 : 1) + '">' + esc(label) + I.arrow + '</button>'; }
+
+// ---------- header ----------
+function header() {
+  var st = S.stage, edit = !!L.edit;
+  var idx = st === 'inputs' || st === 'reading' ? 0 : (st === 'planning' || st === 'review' || edit) ? 1 : (st === 'building' || st === 'buildError' || st === 'reviewing') ? 2 : 3;
+  var steps = ['Set up', 'Review', 'Build'].map(function (label, i) {
+    var done = i < idx, cur = i === idx;
+    return '<li' + (cur ? ' aria-current="step"' : '') + ' style="display: flex; align-items: center; gap: 6px; color: ' + (cur ? 'var(--text)' : done ? 'var(--text-2)' : 'var(--text-3)') + '; font-weight: ' + (cur ? 600 : 400) + '">' +
+      (i > 0 ? '<span aria-hidden="true" style="width: 16px; height: 1px; background: var(--line-strong); margin-right: 2px"></span>' : '') +
+      '<span style="width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid ' + (done || cur ? 'var(--accent)' : 'var(--line-strong)') + '; background: ' + (done ? 'var(--accent)' : 'transparent') + '; color: ' + (done ? '#FFFFFF' : cur ? 'var(--accent-text)' : 'var(--text-3)') + '; display: flex; align-items: center; justify-content: center; font-size: 11px; box-sizing: border-box">' + (done ? I.check(11) : (i + 1)) + '</span>' + label + '</li>';
+  }).join('');
+  return '<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px 16px 16px 20px; border-bottom: 1px solid var(--line)">' +
+    '<span style="width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--text); display: flex; align-items: center; justify-content: center; flex: none; box-sizing: border-box; margin-right: -4px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="10" height="13" rx="2"></rect><rect x="9" y="3" width="12" height="8" rx="2"></rect></svg></span>' +
+    '<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1"><div style="font-family: var(--sans); font-size: 16px; font-weight: 650; letter-spacing: -0.015em; line-height: 1.2">PSD Adapt</div></div>' +
+    '<ol aria-label="Steps" style="list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 8px; font-size: 13px">' + steps + '</ol></header>';
+}
+
+// ---------- set up ----------
+function setup() {
+  var m = S.master, sizes = parseSizes(S.sizes || ''), n = sizes.length, h = '';
+  h += '<div style="padding: 20px; display: flex; flex-direction: column; gap: 26px">';
+  // master
+  h += '<div style="display: flex; flex-direction: column; gap: 10px"><div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px"><h2 style="margin: 0; font-size: 14px; font-weight: 600">Master file</h2><span style="font-size: 12.5px; color: var(--text-3)">Every size is built from this</span></div>';
+  if (!S.psd) {
+    var up = L.uploading;
+    h += '<button type="button" id="dropzone" data-a="pickPsd" style="display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 32px 24px 28px; border-radius: 14px; border: 1.5px dashed var(--line-strong); background: var(--well); color: var(--text); text-align: center; width: 100%">' +
+      '<span aria-hidden="true" style="position: relative; width: 84px; height: 64px; display: block"><span style="position: absolute; left: 0; top: 10px; width: 46px; height: 54px; border-radius: 6px; background: var(--panel); border: 1px solid var(--line-strong)"></span><span style="position: absolute; left: 22px; top: 4px; width: 62px; height: 34px; border-radius: 6px; background: var(--panel); border: 1px solid var(--line-strong)"></span><span style="position: absolute; left: 60px; top: 40px; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg></span></span>' +
+      '<span style="display: flex; flex-direction: column; gap: 4px"><span style="font-family: var(--sans); font-size: 18px; font-weight: 500; letter-spacing: -0.01em">' + (up ? 'Copying ' + esc(up) + '…' : 'Drop your layered PSD here') + '</span><span style="font-size: 13px; color: var(--text-2)">PSD or PSB, up to 2 GB. Layers stay editable in every size.</span></span>' +
+      '<span style="display: flex; align-items: center; height: 36px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--panel); font-size: 13.5px; font-weight: 500; margin-top: 4px">Choose file…</span></button>';
+  } else {
+    var meta = m && m.reading ? 'Reading layers in Photoshop…' : m && m.error ? m.error : (m ? [m.w && m.h ? m.w + '×' + m.h : '', m.layers ? m.layers + ' layers' : '', m.mb != null ? m.mb + ' MB' : ''].filter(Boolean).join(' · ') : '');
+    h += '<div style="display: flex; align-items: center; gap: 14px; padding: 12px; border-radius: 12px; background: var(--well); border: 1px solid var(--line)">' +
+      '<div aria-hidden="true" style="position: relative; width: 48px; height: 48px; border-radius: 4px; overflow: hidden; background: var(--l-bg); flex: none; box-shadow: 0 0 0 1px var(--line)"><div style="position: absolute; left: 0%; top: 0%; width: 100%; height: 58%; background: var(--l-photo)"></div><div style="position: absolute; left: 9%; top: 9%; width: 22%; height: 7%; background: var(--l-logo); border-radius: 1px"></div><div style="position: absolute; left: 9%; top: 65%; width: 70%; height: 11%; background: var(--l-text); border-radius: 1px"></div><div style="position: absolute; left: 9%; top: 79%; width: 48%; height: 6%; background: var(--l-claim); border-radius: 1px"></div><div style="position: absolute; left: 9%; top: 88%; width: 30%; height: 7%; background: var(--l-cta); border-radius: 6px"></div></div>' +
+      '<div style="display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1"><div style="font-size: 14.5px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">' + esc(m ? m.name : '') + '</div><div style="font-size: 12.5px; color: ' + (m && m.error ? 'var(--err)' : 'var(--text-3)') + '; font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 6px">' + (m && m.reading ? I.spin(11) : '') + esc(meta) + '</div></div>' +
+      '<button type="button" data-a="removePsd" style="height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font-size: 13px; font-weight: 500; flex: none">Replace</button></div>';
+    var mf = (m && m.missingFonts) || [];
+    if (mf.length) h += '<div role="status" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--warn-soft); font-size: 13px; line-height: 1.4">' + I.warn(16) + '<span style="flex: 1">' + (mf.length === 1 ? "One font isn't on this Mac: " : mf.length + " fonts aren't on this Mac: ") + '<strong style="font-weight: 600">' + esc(mf.join(', ')) + '</strong>. Photoshop would swap ' + (mf.length === 1 ? 'it' : 'them') + '.</span><a href="https://helpx.adobe.com/photoshop/using/fix-missing-fonts.html" target="_blank" rel="noopener" style="font-weight: 500; white-space: nowrap; color: var(--accent-text)">How to fix</a></div>';
+  }
+  h += '</div>';
+  // sizes
+  h += '<div style="display: flex; flex-direction: column; gap: 10px"><div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px"><h2 style="margin: 0; font-size: 14px; font-weight: 600">Sizes</h2><div style="display: flex; align-items: baseline; gap: 12px; font-size: 12.5px"><span style="color: var(--text-2); font-variant-numeric: tabular-nums">' + (n ? n + (n === 1 ? ' size' : ' sizes') : '') + '</span>' + (n ? '<button type="button" data-a="clearSizes" style="border: 0; background: transparent; padding: 0; color: var(--text-3); font-size: 12.5px; text-decoration: underline; text-underline-offset: 2px">Clear all</button>' : '') + '</div></div>';
+  h += '<div style="display: flex; gap: 8px"><label style="flex: 1; min-width: 0; display: flex; align-items: center; height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid ' + (L.customErr ? 'var(--err)' : 'var(--line-strong)') + '; background: var(--panel); box-sizing: border-box"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Sizes to add, separated by commas</span><input id="custom" type="text" value="' + esc(L.custom) + '" placeholder="300x250, 728x90… or upload a brief" style="border: 0; outline: 0; background: transparent; color: var(--text); font-size: 14px; width: 100%"></label>' +
+    '<button type="button" data-a="addCustom" style="height: 40px; padding: 0 16px; border-radius: 10px; ' + B2 + '; font-size: 14px; flex: none">Add</button>' +
+    '<button type="button" data-a="uploadBrief" aria-label="Upload a brief or media plan (PDF, Word, Excel or image)" title="Upload a brief or media plan. Claude finds the sizes in it." style="width: 40px; height: 40px; border-radius: 10px; border: 0; background: var(--btn-2); color: var(--text); display: flex; align-items: center; justify-content: center; flex: none"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5"></path><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"></path></svg></button></div>';
+  if (L.customErr) h += '<span role="alert" style="font-size: 12.5px; color: var(--err)">No size found. Use width x height, and separate sizes with commas.</span>';
+  (S.briefs || []).forEach(function (b) {
+    h += '<div style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--well)">' + I.file + '<span style="font-size: 13.5px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">' + esc(b.name) + '</span>' +
+      (b.status === 'reading' ? '<span style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-2)">' + I.spin(12) + 'Finding sizes…</span>' : b.status === 'done' ? '<span style="font-size: 12.5px; color: var(--ok)">' + (b.found ? b.found + (b.found === 1 ? ' size found' : ' sizes found') : 'No sizes found') + '</span>' : '<span style="font-size: 12.5px; color: var(--err)">Could not read it</span>') +
+      '<button type="button" data-a="removeBrief" data-v="' + esc(b.name) + '" aria-label="Remove ' + esc(b.name) + ' and its sizes" style="width: 28px; height: 28px; border-radius: 7px; border: 0; background: transparent; color: var(--text-3); display: flex; align-items: center; justify-content: center">' + I.x(14) + '</button></div>';
+  });
+  if (n) {
+    h += '<ul aria-label="Sizes to build" style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px' + (n > 10 ? '; max-height: 126px; overflow-y: auto; padding-right: 4px' : '') + '">';
+    sizes.forEach(function (s) { var z = wh(s), r = z.w / z.h, mm = 14, gw = r >= 1 ? mm : Math.max(4, Math.round(mm * r)), gh = r >= 1 ? Math.max(3, Math.round(mm / r)) : mm;
+      h += '<li style="display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 3px 0 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--well)"><span aria-hidden="true" style="width: 16px; height: 16px; display: flex; align-items: center; justify-content: center"><span style="width: ' + gw + 'px; height: ' + gh + 'px; border-radius: 2px; border: 1.5px solid var(--accent); background: var(--accent-soft); box-sizing: border-box"></span></span><span style="font-size: 13.5px; font-weight: 500; font-variant-numeric: tabular-nums">' + dims(s) + '</span><button type="button" data-a="removeSize" data-v="' + s + '" aria-label="Remove ' + dims(s) + '" style="width: 26px; height: 26px; border-radius: 6px; border: 0; background: transparent; color: var(--text-3); display: flex; align-items: center; justify-content: center">' + I.x(12) + '</button></li>'; });
+    h += '</ul>';
+  } else h += '<div style="padding: 14px; border-radius: 10px; border: 1px dashed var(--line-strong); font-size: 13px; color: var(--text-3); text-align: center">Sizes you add show up here</div>';
+  h += '</div>';
+  // references
+  var hasRefs = (S.refFiles || []).length || S.refLink;
+  if (!L.refOpen && !hasRefs) {
+    h += '<button type="button" aria-expanded="false" data-a="openRef" style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: transparent; color: var(--text); text-align: left; width: 100%"><span style="display: flex; flex-direction: column; gap: 2px; flex: 1"><span style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600">References <span style="font-size: 11.5px; font-weight: 400; color: var(--text-3); padding: 2px 7px; border-radius: 99px; border: 1px solid var(--line)">Optional</span></span><span style="font-size: 13px; color: var(--text-2)">Extra context for better results, like earlier resizes or brand guidelines</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--text-3)"><path d="M6 9l6 6 6-6"></path></svg></button>';
+  } else {
+    h += '<div style="display: flex; flex-direction: column; gap: 10px"><div style="display: flex; flex-direction: column; gap: 3px"><div style="display: flex; align-items: center; gap: 8px"><h2 style="margin: 0; font-size: 14px; font-weight: 600">References</h2><span style="font-size: 11.5px; color: var(--text-3); padding: 2px 7px; border-radius: 99px; border: 1px solid var(--line)">Optional</span></div><p style="margin: 0; font-size: 13px; color: var(--text-2); line-height: 1.45">Anything that helps Claude match your brand: earlier resizes, brand guidelines or past campaigns.</p></div>';
+    var rows = [];
+    (S.refFiles || []).forEach(function (f) { rows.push('<div style="display: flex; align-items: center; gap: 12px; padding: 10px 12px">' + I.file + '<span style="font-size: 13.5px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">' + esc(f.split('/').pop()) + '</span><button type="button" data-a="removeRef" data-v="' + esc(f) + '" aria-label="Remove ' + esc(f.split('/').pop()) + '" style="width: 28px; height: 28px; border-radius: 7px; border: 0; background: transparent; color: var(--text-3); display: flex; align-items: center; justify-content: center">' + I.x(14) + '</button></div>'); });
+    if (S.refLink) rows.push('<div style="display: flex; align-items: center; gap: 12px; padding: 10px 12px">' + I.link + '<span style="font-size: 13.5px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">' + esc(S.refLink.replace(/^https?:\/\//, '')) + '</span><button type="button" data-a="removeLink" aria-label="Remove link" style="width: 28px; height: 28px; border-radius: 7px; border: 0; background: transparent; color: var(--text-3); display: flex; align-items: center; justify-content: center">' + I.x(14) + '</button></div>');
+    if (rows.length) h += '<div style="display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 12px; overflow: hidden">' + rows.join('<div style="height: 1px; background: var(--line)"></div>') + '</div>';
+    if (L.linkOpen) h += '<div style="display: flex; gap: 8px"><label style="flex: 1; min-width: 0; display: flex; align-items: center; height: 36px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--line-strong); background: var(--panel); box-sizing: border-box"><input id="link" type="url" value="' + esc(L.linkText) + '" placeholder="https://…" style="border: 0; outline: 0; background: transparent; color: var(--text); font-size: 13.5px; width: 100%"></label><button type="button" data-a="saveLink" style="height: 36px; padding: 0 14px; border-radius: 9px; ' + B2 + '; font-size: 13px">Add link</button></div>';
+    h += '<div style="display: flex; gap: 8px"><button type="button" data-a="addRefs" style="height: 32px; padding: 0 12px; border-radius: 8px; ' + B2 + '; font-size: 13px">Add files…</button><button type="button" data-a="pasteLink" style="height: 32px; padding: 0 12px; border-radius: 8px; ' + B2 + '; font-size: 13px">Paste a link</button></div></div>';
+  }
+  // where to save
+  var outShow = (S.dir || '').replace(/^\/Users\/[^/]+/, '~');
+  h += '<div style="display: flex; flex-direction: column; gap: 14px">' +
+    '<div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; font-weight: 600">Save to</span>' +
+    '<div style="display: flex; align-items: center; gap: 8px; min-width: 0; height: 38px; padding: 0 6px 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--well)">' + I.folder + '<span style="flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); font-size: 12px; color: var(--text-2)">' + esc(S.out ? outShow : 'Downloads › PSD Adapt') + '</span>' +
+    (S.out ? '<button type="button" data-a="resetOut" style="height: 28px; padding: 0 8px; border-radius: 7px; border: 0; background: transparent; color: var(--text-3); font-size: 12.5px">Use default</button>' : '') +
+    '<button type="button" data-a="pickOut" style="height: 28px; padding: 0 10px; border-radius: 7px; ' + B2 + '; font-size: 12.5px">Change…</button></div>' +
+    '<span style="font-size: 12.5px; color: var(--text-3)">PSDs go into a PSD folder and PNGs into a PNG folder, side by side, with no other subfolders.</span></div></div>';
+  if (S.error) h += '<div role="alert" style="padding: 10px 12px; border-radius: 10px; background: var(--err-soft); color: var(--err); font-size: 13px">' + esc(S.error) + '</div>';
+  h += '</div>';
+  var ready = !!S.psd && !!(m && !m.reading && !m.error) && n > 0;
+  var title = !S.psd ? 'Nothing to plan yet' : n ? n + (n === 1 ? ' size' : ' sizes') : 'No sizes yet';
+  var hint = !S.psd ? 'Add a PSD and at least one size' : m && m.reading ? 'Reading your PSD first' : n ? 'Claude plans them in about a minute' : 'Add at least one size';
+  h += footer('<div style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 13.5px; font-weight: 500">' + title + '</span><span style="font-size: 12.5px; color: var(--text-3)">' + hint + '</span></div>' + primary(n ? 'Plan ' + n + (n === 1 ? ' size' : ' sizes') : 'Plan sizes', 'plan', !ready));
+  return h;
+}
+
+// ---------- planning ----------
+function planning() {
+  var sizes = parseSizes(S.sizes || ''), n = sizes.length, done = 0, cur = -1, frames = '', rows = '';
+  sizes.forEach(function (s, i) { if (rowOf(s)) done++; else if (cur < 0) cur = i; });
+  sizes.forEach(function (s, i) {
+    var r = rowOf(s), z = wh(s), isCur = i === cur;
+    var row = r || { w: z.w, h: z.h, items: [] };
+    frames += '<div style="display: flex; flex-direction: column; align-items: center; gap: 8px">' + sketch(row, 150, 96, { thin: true, r: 3, cls: isCur ? 'pa-shim' : '', bg: r ? 'var(--l-bg)' : isCur ? 'var(--well-2)' : 'transparent', shadow: '0 0 0 1px ' + (r ? 'var(--line)' : isCur ? 'var(--accent)' : 'var(--line-strong)'), op: r || isCur ? 1 : 0.6, empty: !r }) + '<span style="font-size: 12px; color: ' + (isCur ? 'var(--text)' : 'var(--text-3)') + '; font-variant-numeric: tabular-nums">' + dims(s) + '</span></div>';
+    var icon = r ? '<span style="width: 18px; height: 18px; border-radius: 50%; background: var(--ok-soft); color: var(--ok); display: flex; align-items: center; justify-content: center">' + I.check(11) + '</span>' : isCur ? '<span style="width: 18px; height: 18px; display: flex; align-items: center; justify-content: center">' + I.spin(14) + '</span>' : '<span style="width: 18px; height: 18px; display: flex; align-items: center; justify-content: center"><span style="width: 12px; height: 12px; border-radius: 50%; border: 1.5px dashed var(--line-strong); box-sizing: border-box"></span></span>';
+    rows += '<li style="display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: ' + (r || isCur ? 'var(--text)' : 'var(--text-3)') + '">' + icon + '<span style="flex: 1; font-variant-numeric: tabular-nums">' + dims(s) + '</span><span style="font-size: 12.5px; color: var(--text-3)">' + (r ? 'Planned' : isCur ? 'Sketching…' : 'Waiting') + '</span></li>';
+  });
+  return '<div style="padding: 20px; display: flex; flex-direction: column; gap: 20px"><div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: 18px; padding: 28px 20px; border-radius: 14px; background: var(--well); min-height: 120px">' + frames + '</div>' +
+    '<div style="display: flex; flex-direction: column; gap: 6px"><h2 style="margin: 0; font-family: var(--sans); font-size: 18px; font-weight: 500; letter-spacing: -0.01em">Claude is planning each size</h2><p style="margin: 0; font-size: 13.5px; color: var(--text-2)">Sketching ' + n + (n === 1 ? ' layout' : ' layouts') + ' from your master file. About a minute.</p></div>' +
+    '<div style="height: 4px; border-radius: 2px; background: var(--well-2); overflow: hidden"><div style="height: 100%; width: ' + Math.round(done / Math.max(1, n) * 100) + '%; background: var(--accent); border-radius: 2px; transition: width .5s"></div></div>' +
+    '<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px"><li style="display: flex; align-items: center; gap: 10px; font-size: 13.5px"><span style="width: 18px; height: 18px; border-radius: 50%; background: var(--ok-soft); color: var(--ok); display: flex; align-items: center; justify-content: center">' + I.check(11) + '</span><span style="flex: 1">Read the master\'s layers, fonts and your references</span></li>' + rows + '</ul></div>' +
+    footer('<span style="flex: 1; font-size: 12.5px; color: var(--text-3)">You can keep chatting. This keeps going.</span><button type="button" data-a="cancel" style="height: 40px; padding: 0 16px; border-radius: 10px; ' + B2 + '; font-size: 14px">Cancel</button>');
+}
+
+// ---------- review ----------
+function review() {
+  var n = S.rows.length, ap = S.rows.filter(function (r) { return r.status === 'approved'; }).length, cards = '';
+  S.rows.forEach(function (r) {
+    var isAp = r.status === 'approved', warn = r.warn && !isAp;
+    var badge = isAp ? 'Approved' : r.changing ? 'Updating…' : r.warn ? 'Check this' : r.edited ? 'Edited' : 'To review';
+    var bBg = isAp ? 'var(--ok-soft)' : r.warn ? 'var(--warn-soft)' : 'var(--btn-2)', bCol = isAp ? 'var(--ok)' : r.warn ? 'var(--warn)' : 'var(--text-2)';
+    cards += '<article style="display: flex; flex-direction: column; border-radius: 14px; border: 1px solid ' + (isAp ? 'var(--ok)' : 'var(--line)') + '; overflow: hidden; background: var(--panel)"><button type="button" class="thumb" data-a="edit" data-v="' + r.name + '" aria-label="Edit ' + dims(r.name) + '" title="Click to edit" style="height: 176px; width: 100%; border: 0; padding: 0; background: var(--well); display: flex; align-items: center; justify-content: center; border-bottom: 1px solid var(--line); position: relative">' + sketch(r, 220, 140) + '<span class="thumb-hint" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path><path d="M13.5 6.5l4 4"></path></svg>Edit</span></button>' +
+      '<div style="padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1"><div style="display: flex; align-items: center; gap: 8px"><span style="font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums">' + dims(r.name) + '</span><span style="margin-left: auto; font-size: 11.5px; font-weight: 500; padding: 3px 8px; border-radius: 99px; background: ' + bBg + '; color: ' + bCol + '">' + badge + '</span></div>' +
+      '<p style="margin: 0; font-size: 13px; line-height: 1.45; color: var(--text-2)">' + esc(r.note || '') + '</p>' +
+      (warn ? '<p style="margin: 0; display: flex; gap: 6px; align-items: flex-start; font-size: 12.5px; line-height: 1.4; color: var(--warn)">' + I.warn(14).replace('flex: none', 'flex: none; margin-top: 1px') + esc(r.warn) + '</p>' : '') +
+      '<div style="display: flex; gap: 8px; margin-top: auto; padding-top: 4px"><button type="button" data-a="edit" data-v="' + r.name + '" style="display: flex; align-items: center; justify-content: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 9px; ' + B2 + '; font-size: 13px; flex: 1"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path><path d="M13.5 6.5l4 4"></path></svg>Edit</button>' +
+      '<button type="button" data-a="approve" data-v="' + r.name + '" aria-pressed="' + isAp + '" style="display: flex; align-items: center; justify-content: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 9px; border: 1px solid ' + (isAp ? 'transparent' : 'var(--line-strong)') + '; background: ' + (isAp ? 'var(--ok-soft)' : 'var(--panel)') + '; color: ' + (isAp ? 'var(--ok)' : 'var(--text)') + '; font-size: 13px; font-weight: 500; flex: 1">' + I.check(14, 2.4) + (isAp ? 'Approved' : 'Approve') + '</button></div></div></article>';
+  });
+  return '<div style="padding: 20px; display: flex; flex-direction: column; gap: 16px"><div style="display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-family: var(--sans); font-size: 18px; font-weight: 500; letter-spacing: -0.01em">Review the plans</h2><p style="margin: 0; font-size: 13.5px; color: var(--text-2); font-variant-numeric: tabular-nums">' + ap + ' of ' + n + ' approved · click Edit to adjust any size</p></div>' +
+    '<div style="height: 4px; border-radius: 2px; background: var(--well-2); overflow: hidden"><div style="height: 100%; width: ' + Math.round(ap / Math.max(1, n) * 100) + '%; background: var(--ok); border-radius: 2px; transition: width .3s"></div></div>' +
+    '<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 12px">' + cards + '</div></div>' +
+    footer('<button type="button" data-a="toSetup" style="display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px 0 8px; border-radius: 10px; border: 0; background: transparent; color: var(--text-2); font-size: 14px">' + I.back(16) + 'Sizes</button><span style="flex: 1"></span><button type="button" data-a="approveAll" style="height: 40px; padding: 0 14px; border-radius: 10px; ' + B2 + '; font-size: 14px">Approve all</button>' + primary('Build ' + n + (n === 1 ? ' size' : ' sizes'), 'build', ap < n || !n));
+}
+
+// ---------- edit one size ----------
+function editView() {
+  var r = rowOf(L.edit); if (!r) { L.edit = null; return review(); }
+  var items = L.items, sel = null; items.forEach(function (i) { if (i.key === L.sel) sel = i; });
+  var maxW = Math.min(600, (root.clientWidth || 680) - 120);
+  var esc2 = Math.min(maxW / r.w, 300 / r.h), fw = Math.round(r.w * esc2), fh = Math.round(r.h * esc2);
+  var ext = extRects({ w: r.w, h: r.h, fill: r.fill, items: items }), exts = '', lay = '';
+  ext.forEach(function (e) { exts += '<div style="position: absolute; left: ' + e.x + '%; top: ' + e.y + '%; width: ' + e.w + '%; height: ' + e.h + '%; background: repeating-linear-gradient(135deg, var(--l-photo-bar) 0 1.5px, transparent 1.5px 8px)"></div>'; });
+  items.forEach(function (it) {
+    var isSel = it.key === L.sel, nm = it.label || KNAME[it.kind] || 'Layer', b = it.box;
+    var bg = it.hidden ? 'transparent' : (KIND[it.kind] || KIND.other), col = it.hidden ? 'var(--text-3)' : it.kind === 'logo' ? 'var(--panel)' : it.kind === 'button' ? '#FFFFFF' : '#1F1E1D';
+    lay += '<div class="ed-l" data-k="' + esc(it.key) + '" style="position: absolute; left: ' + pct(b[0], r.w) + '%; top: ' + pct(b[1], r.h) + '%; width: ' + pct(b[2], r.w) + '%; height: ' + pct(b[3], r.h) + '%; z-index: ' + (isSel ? 3 : it.role === 'background' ? 0 : 1) + '">' +
+      '<div aria-label="' + esc(nm) + (it.hidden ? ', hidden' : '') + '" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; background-color: ' + bg + '; background-image: ' + (it.hidden ? 'repeating-linear-gradient(135deg, var(--line-strong) 0 1px, transparent 1px 6px)' : 'none') + '; border: ' + (it.hidden ? '1.5px dashed var(--text-3)' : '0') + '; border-radius: ' + (it.kind === 'button' ? 99 : 2) + 'px; padding: 0 4px; box-shadow: ' + (isSel ? '0 0 0 2px var(--accent)' : it.hidden ? 'none' : 'inset 0 0 0 1.5px ' + (EDGE[it.kind] || EDGE.other)) + '; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 4px; color: ' + col + '; font-size: 11px; font-weight: 500; overflow: hidden"><span style="overflow: hidden; white-space: nowrap; text-overflow: ellipsis">' + esc(it.hidden ? nm + ' · hidden' : nm) + '</span></div>' +
+      (isSel ? '<span class="ed-h" data-c="nw" style="left: -4px; top: -4px; cursor: nwse-resize"></span><span class="ed-h" data-c="ne" style="right: -4px; top: -4px; cursor: nesw-resize"></span><span class="ed-h" data-c="sw" style="left: -4px; bottom: -4px; cursor: nesw-resize"></span><span class="ed-h" data-c="se" style="right: -4px; bottom: -4px; cursor: nwse-resize"></span>' : '') + '</div>';
+  });
+  var tool = sel ? '<div role="toolbar" aria-label="Selected layer" style="display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(20,20,19,0.06); white-space: nowrap">' +
+    '<button type="button" data-a="toggleTools" aria-expanded="' + L.toolOpen + '" style="display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 8px; border-radius: 7px; border: 0; background: transparent; color: var(--text); font-size: 13px; font-weight: 500"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: ' + (KIND[sel.kind] || KIND.other) + '; flex: none"></span>' + esc(sel.label || KNAME[sel.kind]) + (sel.hidden ? '<span style="font-size: 12px; font-weight: 400; color: var(--text-3)">Hidden</span>' : '') + '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--text-3); transform: ' + (L.toolOpen ? 'rotate(180deg)' : 'none') + '; transition: transform .15s"><path d="M9 6l6 6-6 6"></path></svg></button>' +
+    (L.toolOpen ? '<span aria-hidden="true" style="width: 1px; height: 18px; background: var(--line); margin: 0 4px"></span><button type="button" data-a="toggleHide" style="display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 7px; border: 0; background: transparent; color: var(--text); font-size: 13px">' + (sel.hidden ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>Show' : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"></path><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7c1.8 0 3.3-.5 4.6-1.2"></path></svg>Hide') + '</button>' +
+      '<button type="button" data-a="deleteLayer" style="display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 7px; border: 0; background: transparent; color: var(--err); font-size: 13px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6"></path><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"></path></svg>Delete</button>' : '') + '</div>'
+    : '<span style="font-size: 12.5px; color: var(--text-3)">Select a layer to hide or delete it</span>';
+  var working = r.changing, doneMsg = L.askSent && !r.changing;
+  return '<div style="padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 16px"><div style="display: flex; flex-direction: column; gap: 8px"><button type="button" data-a="cancelEdit" style="align-self: flex-start; display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 8px 0 4px; margin-left: -4px; border-radius: 8px; border: 0; background: transparent; color: var(--text-2); font-size: 13px">' + I.back(15) + 'All sizes</button>' +
+    '<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px"><h2 style="margin: 0; font-family: var(--sans); font-size: 18px; font-weight: 500; letter-spacing: -0.01em; font-variant-numeric: tabular-nums">Edit ' + dims(r.name) + '</h2><span style="font-size: 13px; color: var(--text-3)">Click a layer to select it. Drag to move it, drag a corner to resize.</span></div></div>' +
+    '<div style="border-radius: 14px; background-color: var(--well); background-image: radial-gradient(var(--line-strong) 1px, transparent 1px); background-size: 16px 16px; padding: 12px 20px 20px; display: flex; flex-direction: column; align-items: center; gap: 14px; border: 1px solid var(--line)"><div style="align-self: stretch; display: flex; align-items: center; min-height: 38px">' + tool + '</div>' +
+    '<div id="canvas" style="position: relative; overflow: hidden; width: ' + fw + 'px; height: ' + fh + 'px; background: var(--l-bg); box-shadow: 0 0 0 1px var(--line-strong), 0 8px 24px rgba(20,20,19,0.10)">' + exts + lay + '</div>' +
+    (L.lastDel ? '<div role="status" style="display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--text-2)">' + esc(L.lastDel.label || KNAME[L.lastDel.kind]) + ' removed from this size.<button type="button" data-a="undoDelete" style="border: 0; background: transparent; padding: 0; color: var(--accent-text); font-size: 12.5px; font-weight: 500">Undo</button></div>' : '') + '</div>' +
+    '<div style="display: flex; flex-direction: column; gap: 8px"><label for="ask" style="font-size: 13px; font-weight: 600">Or tell Claude what to change</label><div style="display: flex; flex-direction: column; gap: 6px; padding: 12px 10px 10px 14px; border-radius: 14px; border: 1px solid var(--line-strong); background: var(--panel)"><textarea id="ask" rows="3" placeholder="For example: bring the claim back, a little smaller than the headline" style="border: 0; outline: 0; resize: none; background: transparent; color: var(--text); font-size: 14px; line-height: 1.5; padding: 0; width: 100%">' + esc(L.askText) + '</textarea>' +
+    '<div style="display: flex; align-items: center; gap: 8px; min-height: 32px"><div style="flex: 1; display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-2)">' + (working ? I.spin(12) + 'Claude is updating this size…' : doneMsg ? '<span style="display: flex; align-items: center; gap: 6px; color: var(--ok)">' + I.check(13, 2.6) + 'Updated. Have a look, then save.</span>' : '') + '</div>' +
+    '<button type="button" data-a="sendAsk" aria-label="Send to Claude"' + (L.askText.trim() && !working ? '' : ' disabled') + ' style="width: 32px; height: 32px; border-radius: 9px; border: 0; background: var(--accent); color: #FFFFFF; display: flex; align-items: center; justify-content: center; flex: none; opacity: ' + (L.askText.trim() && !working ? 1 : 0.35) + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"></path></svg></button></div></div></div></div>' +
+    footer('<span style="flex: 1; font-size: 12.5px; color: var(--text-3); font-variant-numeric: tabular-nums">Changes apply to ' + dims(r.name) + ' only</span><button type="button" data-a="cancelEdit" style="height: 40px; padding: 0 14px; border-radius: 10px; border: 0; background: transparent; color: var(--text-2); font-size: 14px; font-weight: 500">Cancel</button><button type="button" data-a="saveEdit" style="height: 40px; padding: 0 18px; border-radius: 10px; ' + BTN + '; font-size: 14px">Save and approve</button>');
+}
+
+// ---------- building ----------
+function building() {
+  var st = S.stage, isErr = st === 'buildError', checking = st === 'reviewing', n = S.rows.length;
+  var built = S.rows.filter(function (r) { return r.status === 'built'; }).length, segs = '', list = '';
+  var checked = S.rows.filter(function (r) { return r.reviewed; }).length, now = {};
+  if (checking) S.rows.filter(function (r) { return r.status === 'built' && !r.reviewed; }).slice(0, 5).forEach(function (r) { now[r.name] = 1; });
+  S.rows.forEach(function (r, i) {
+    var cur = r.status === 'building', ok = r.status === 'built', bad = r.status === 'failed' || r.status === 'stopped', rv = checking && ok && r.reviewed, inRv = checking && ok && now[r.name];
+    segs += '<div style="flex: 1; height: 6px; border-radius: 3px; background: var(--well-2); overflow: hidden"><div class="' + (cur || inRv ? 'pa-shim' : '') + '" style="height: 100%; width: ' + (checking ? (rv || inRv || bad ? 100 : 0) : (ok || bad || cur ? 100 : 0)) + '%; background-color: ' + ((ok && !checking) || rv ? 'var(--ok)' : bad ? 'var(--err)' : cur ? 'transparent' : 'transparent') + '"></div></div>';
+    var f = frameSize(r.w, r.h, 30, 30);
+    list += '<li style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-top: ' + (i ? '1px solid var(--line)' : '0') + '; background: ' + (cur || inRv ? 'var(--accent-soft)' : 'transparent') + '"><div style="width: 44px; height: 44px; border-radius: 8px; background: var(--well); display: flex; align-items: center; justify-content: center; flex: none">' + sketch(r, 30, 30, { r: 1, shadow: 'none', op: ok || cur ? 1 : 0.6 }) + '</div>' +
+      '<div style="display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0"><span style="font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums">' + dims(r.name) + '</span><span style="font-size: 12.5px; color: ' + (bad ? 'var(--err)' : 'var(--text-3)') + '">' + (ok ? (checking ? (rv ? 'Saved' : inRv ? 'Claude is checking this size…' : 'Waiting to be checked') : 'Saved') : cur ? 'Building…' : bad ? esc(r.error || 'Stopped before it finished') : 'In the queue') + '</span></div>' +
+      (rv ? '<span style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ok)">' + I.check(14, 2.6) + 'Checked</span>' : inRv ? '<span style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--accent-text)">' + I.spin(14) + 'In review</span>' : ok && checking ? '<span style="font-size: 12.5px; color: var(--text-3)">Waiting</span>' : ok ? '<span style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ok)">' + I.check(14, 2.6) + 'Built</span>' : cur ? I.spin(16) : bad ? '<span style="font-size: 12.5px; font-weight: 500; color: var(--err)">' + (r.status === 'failed' ? 'Failed' : 'Stopped') + '</span>' : '<span style="font-size: 12.5px; color: var(--text-3)">Waiting</span>') + '</li>';
+  });
+  var head = isErr ? '<div role="alert" style="display: flex; gap: 12px; padding: 14px; border-radius: 12px; background: var(--err-soft)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--err); flex: none; margin-top: 1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5v5.5M12 16.5v.5"></path></svg><div style="display: flex; flex-direction: column; gap: 6px"><div style="font-size: 15px; font-weight: 600">' + (built ? 'Photoshop closed during the build' : 'Photoshop is not open') + '</div><div style="font-size: 13.5px; line-height: 1.5; color: var(--text-2)">' + (built ? built + ' of ' + n + ' sizes were saved. ' : '') + 'Open Photoshop and try again.' + (built ? " Sizes already saved won't be built twice." : '') + '</div></div></div>'
+    : '<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px"><div style="display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 220px"><h2 style="margin: 0; font-family: var(--sans); font-size: 18px; font-weight: 500; letter-spacing: -0.01em">' + (checking ? 'Checking each size' : 'Building in Photoshop') + '</h2><p style="margin: 0; font-size: 13.5px; color: var(--text-2); font-variant-numeric: tabular-nums">' + (checking ? 'Checked ' + checked + ' of ' + built + ' · Claude fixes what is off' : built + ' of ' + n + ' done') + '</p></div>' +
+      '<span style="display: flex; align-items: center; gap: 7px; height: 28px; padding: 0 10px; border-radius: 99px; background: var(--ok-soft); color: var(--ok); font-size: 12.5px; font-weight: 500"><span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 50%; background: var(--ok)"></span>Photoshop connected</span></div>';
+  return '<div style="padding: 20px; display: flex; flex-direction: column; gap: 18px">' + head + '<div style="display: flex; gap: 4px">' + segs + '</div><ul style="list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 12px; ' + (S.rows.length > 10 ? 'max-height: 320px; overflow-y: auto' : 'overflow: hidden') + '">' + list + '</ul>' +
+    (!isErr ? '<p style="margin: 0; display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--text-2)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="color: var(--text-3); flex: none"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8v.5"></path></svg>Keep Photoshop open. You can use other apps meanwhile.</p>' : '') + '</div>' +
+    footer('<span style="flex: 1; display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-3); min-width: 0">' + I.folder + 'Saving to ' + esc(S.out ? (S.out.split('/').pop() || S.out) : 'Downloads › PSD Adapt') + '</span>' +
+      (isErr ? '<button type="button" data-a="openPs" style="height: 40px; padding: 0 14px; border-radius: 10px; ' + B2 + '; font-size: 14px">Open Photoshop</button><button type="button" data-a="build" style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 10px; ' + BTN + '; font-size: 14px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"></path><path d="M20 4v7h-7"></path></svg>Try again</button>'
+        : checking ? '' : '<button type="button" data-a="stop" style="height: 40px; padding: 0 16px; border-radius: 10px; ' + B2 + '; font-size: 14px">Stop</button>'));
+}
+
+// ---------- time and cost ----------
+function fmtMs(ms) { var s = Math.round((ms || 0) / 1000); if (s < 60) return s + 's'; var m = Math.floor(s / 60); return m + 'm ' + (s % 60 < 10 ? '0' : '') + (s % 60) + 's'; }
+function fmtUsd(v) { v = v || 0; return v < 0.01 && v > 0 ? '<$0.01' : '$' + v.toFixed(2); }
+// full-size preview of a built size, inside the panel
+// many sizes: one grid that scrolls inside the window, with a search by dimensions
+function grouped() { return S.rows.length > 6; }
+function qn(x) { return String(x || '').toLowerCase().replace(/\s+/g, '').replace(/[×*]/g, 'x'); }
+function inTab(r) { return !grouped() || !L.q || qn(r.name).indexOf(qn(L.q)) >= 0; }
+function shown() { return S.stage === 'done' ? S.rows.filter(function (r) { return r.status === 'built' && r.png && inTab(r); }) : []; }
+function lightbox() {
+  var list = shown(), i = list.map(function (r) { return r.name; }).indexOf(L.preview); if (i < 0) return '';
+  var r = list[i], nb = function (dir, d, label) { return list.length > 1 ? '<button type="button" data-a="previewStep" data-v="' + dir + '" aria-label="' + label + '" style="position: absolute; top: 50%; ' + (dir < 0 ? 'left' : 'right') + ': 12px; transform: translateY(-50%); width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255,255,255,.12); color: #fff; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"></path></svg></button>' : ''; };
+  return '<div role="dialog" aria-modal="true" aria-label="Preview ' + dims(r.name) + '" data-a="previewClose" style="position: fixed; inset: 0; z-index: 50; background: rgba(20,20,19,.86); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 76px 72px 28px; box-sizing: border-box">' +
+    '<div style="position: absolute; top: 0; left: 0; right: 0; height: 60px; display: flex; align-items: center; gap: 12px; padding: 0 16px 0 24px; color: #fff; font-family: var(--sans)"><span style="flex: 1; display: flex; align-items: center; gap: 12px"><span style="font-size: 16px; font-weight: 600; letter-spacing: .01em; font-variant-numeric: tabular-nums">' + dims(r.name) + '</span>' + (list.length > 1 ? '<span style="height: 24px; padding: 0 10px; border-radius: 99px; background: rgba(255,255,255,.12); color: rgba(255,255,255,.78); font-size: 12.5px; font-weight: 500; display: inline-flex; align-items: center; font-variant-numeric: tabular-nums">' + (i + 1) + ' of ' + list.length + '</span>' : '') + '</span>' +
+    '<button type="button" data-a="previewClose" aria-label="Close" style="width: 36px; height: 36px; border-radius: 10px; border: 0; background: rgba(255,255,255,.12); color: #fff; display: flex; align-items: center; justify-content: center">' + I.x(16) + '</button></div>' +
+    '<img alt="' + dims(r.name) + '" src="' + S.filesBase + encodeURIComponent(r.png) + '&v=' + encodeURIComponent(String(ver)) + '" style="max-width: 100%; max-height: 100%; object-fit: contain; display: block; border-radius: 4px; box-shadow: 0 10px 40px rgba(0,0,0,.45); cursor: default">' +
+    nb(-1, 'M15 6l-6 6 6 6', 'Previous size') + nb(1, 'M9 6l6 6-6 6', 'Next size') + '</div>';
+}
+function brandLine() {
+  var sv = S.brandSaved || []; if (!S.brand || !sv.length) return '';
+  return '<div style="margin-top: 22px">' + note('brand', 'var(--text-3)', sv.length + (sv.length === 1 ? ' brand note' : ' brand notes') + ' saved for ' + esc(S.brand),
+    '<ul style="margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 4px">' + sv.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
+    (S.brandPath ? '<button type="button" data-a="openFile" data-v="' + esc(S.brandPath) + '" style="align-self: flex-start; border: 0; background: transparent; padding: 0; color: var(--accent-text); font-size: 12px; font-weight: 500">Open all notes for ' + esc(S.brand) + '</button>' : '')) + '</div>';
+}
+function costLine() {
+  var mt = S.metrics; if (!mt || !mt.rows) return '';
+  var ms = mt.otherMs || 0, usd = mt.otherUsd || 0;
+  S.rows.forEach(function (r) { var m = mt.rows[r.name] || {}; ms += (m.planMs || 0) + (m.buildMs || 0) + (m.reviewMs || 0); usd += (m.planUsd || 0) + (m.reviewUsd || 0); });
+  return '<p title="Total time for this job, and Claude Code usage cost (Adobe Generative Fill credits not included)" style="margin: 22px 0 0; display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-3); font-variant-numeric: tabular-nums"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2M10 3h4"></path></svg>' + fmtMs(ms) + (mt.costKnown ? ' · ' + fmtUsd(usd) : '') + '</p>';
+}
+
+// ---------- done ----------
+// a quiet, closed note under a size: coloured i + one word; the text shows only when clicked
+function note(id, color, label, body) {
+  return '<details id="note-' + id + '" class="note" style="padding: 0 2px"><summary style="display: inline-flex; align-items: center; gap: 5px; list-style: none; cursor: pointer; font-size: 12px; font-weight: 500; color: ' + color + '"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8v.5"></path></svg>' + label + '</summary><div style="margin-top: 6px; display: flex; flex-direction: column; gap: 8px; font-size: 12px; line-height: 1.45; color: var(--text-2)">' + body + '</div></details>';
+}
+function done() {
+  var n = S.rows.length, failed = S.rows.filter(function (r) { return r.status !== 'built' || !r.png; }), partial = failed.length > 0, tiles = '';
+  var many = grouped();
+  S.rows.forEach(function (r) {
+    if (!inTab(r)) return;
+    var ok = r.status === 'built' && r.png, img = ok ? '<img alt="' + dims(r.name) + '" src="' + S.filesBase + encodeURIComponent(r.png) + '&v=' + encodeURIComponent(String(ver)) + '" style="max-width: 100%; max-height: 100%; display: block; border-radius: 2px; box-shadow: 0 0 0 1px var(--line)">'
+      : sketch(r, 70, 80, { empty: true, bg: 'var(--err-soft)', shadow: '0 0 0 1px var(--err)', r: 2 });
+    var tw = many ? Math.round(Math.min(200, Math.max(76, 80 * r.w / r.h + 18))) : 0, th = many ? Math.round(Math.min(100, Math.max(52, (tw - 18) * r.h / r.w + 18))) : 120;
+    tiles += '<li style="display: flex; flex-direction: column; gap: ' + (many ? 6 : 8) + 'px' + (many ? '; width: ' + tw + 'px' : '') + '"><button type="button" ' + (ok ? 'data-a="preview" data-v="' + esc(r.name) + '" title="Preview ' + dims(r.name) + '"' : 'disabled') + ' style="height: ' + th + 'px; border-radius: ' + (many ? 10 : 12) + 'px; background: var(--well); border: 1px solid ' + (ok ? 'var(--line)' : 'var(--err)') + '; display: flex; align-items: center; justify-content: center; padding: ' + (many ? 9 : 10) + 'px; box-sizing: border-box; width: 100%">' + img + '</button>' +
+      '<div style="display: flex; align-items: center; gap: 8px; padding: 0 2px"><span style="font-size: ' + (many ? 12.5 : 13.5) + 'px; font-weight: 500; font-variant-numeric: tabular-nums">' + dims(r.name) + '</span></div>' +
+      (!ok ? note(r.name, 'var(--err)', 'Failed', '<span>' + esc(r.error || 'Photoshop could not build this size.') + '</span><button type="button" data-a="retry" data-v="' + r.name + '" style="align-self: flex-start; height: 30px; padding: 0 12px; border-radius: 8px; ' + BTN + '; font-size: 12.5px">Retry this size</button>')
+        : r.warn ? note(r.name, 'var(--warn)', 'Note', esc(r.warn)) : '') + '</li>';
+  });
+  var title = partial ? (n - failed.length) + ' of ' + n + ' sizes ready' : n + (n === 1 ? ' size ready' : ' sizes ready');
+  var dirShow = (S.dir || '').replace(/^\/Users\/[^/]+/, '~');
+  return '<div style="padding: 20px; display: flex; flex-direction: column; gap: 18px"><div style="display: flex; flex-direction: column; gap: 6px"><h2 style="margin: 0; display: flex; align-items: center; gap: 10px; font-family: var(--sans); font-size: 18px; font-weight: 500; letter-spacing: -0.01em; font-variant-numeric: tabular-nums"><span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 50%; background: ' + (partial ? 'var(--warn-soft)' : 'var(--ok-soft)') + '; color: ' + (partial ? 'var(--warn)' : 'var(--ok)') + '; display: flex; align-items: center; justify-content: center; flex: none">' + (partial ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 6v7M12 17.5v.5"></path></svg>' : I.check(12)) + '</span>' + title + '</h2>' +
+    '<div style="display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--text-3)">' + I.folder + '<button type="button" data-a="openFolder" title="Open in Finder" style="border: 0; background: transparent; padding: 0; color: var(--text-3); font-family: var(--mono); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; text-align: left">' + esc(dirShow) + '</button><button type="button" data-a="copyPath" style="height: 26px; padding: 0 6px; border-radius: 6px; border: 0; background: transparent; color: var(--accent-text); font-size: 12.5px; font-weight: 500; flex: none">' + (L.copied ? 'Copied' : 'Copy path') + '</button></div></div>' +
+    (many ? searchBox() + '<div class="galwrap" style="position: relative"><div id="gal" class="gal" style="max-height: max(240px, calc(100vh - 440px)); overflow-y: auto; margin: 0 -6px; padding: 2px 6px 8px">' + (tiles ? '<ul aria-label="Finished sizes" style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px 12px">' + tiles + '</ul>' : '<p style="margin: 0; padding: 24px 0; text-align: center; font-size: 13px; color: var(--text-3)">No size matches ' + esc(L.q) + '</p>') + '</div><span class="galmore" aria-hidden="true">Scroll for more<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></span></div>'
+      : '<ul aria-label="Finished sizes" style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px 10px">' + tiles + '</ul>') + brandLine() + costLine() + '</div>' +
+    footer('<button type="button" data-a="newJob" style="height: 40px; padding: 0 14px; border-radius: 10px; border: 0; background: transparent; color: var(--text-2); font-size: 14px; font-weight: 500">New job</button><button type="button" data-a="adaptMore" style="height: 40px; padding: 0 16px; border-radius: 10px; ' + B2 + '; font-size: 14px">Adapt more sizes</button>', '; justify-content: flex-end');
+}
+
+function searchBox() {
+  return '<label style="display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: 9px; border: 1px solid transparent; background: var(--well); box-sizing: border-box; color: var(--text-3); margin-bottom: 6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search sizes</span><input id="q" type="search" value="' + esc(L.q || '') + '" placeholder="Search sizes" style="border: 0; outline: 0; background: transparent; color: var(--text); font-size: 13px; width: 100%"></label>';
+}
+
+// ---------- render ----------
+function theme() { return matchMedia('(prefers-color-scheme: dark)').matches ? 'pa-dark' : 'pa-light'; }
+function render() {
+  var ae = document.activeElement, aid = ae && ae.id, ss = aid && ae.selectionStart, se = aid && ae.selectionEnd;
+  var g0 = document.getElementById('gal'), gTop = g0 ? g0.scrollTop : 0;
+  var st = S.stage, body, opened = Array.prototype.map.call(root.querySelectorAll('details[id][open]'), function (d) { return d.id; });
+  if (!L.loaded) body = '<div style="padding: 40px 20px; display: flex; justify-content: center; color: var(--text-3); font-size: 13px; gap: 8px; align-items: center">' + I.spin(14) + 'Connecting…</div>';
+  else if (L.edit && st === 'review') body = editView();
+  else if (st === 'planning') body = planning();
+  else if (st === 'review') body = review();
+  else if (st === 'building' || st === 'buildError' || st === 'reviewing') body = building();
+  else if (st === 'done') body = done();
+  else body = setup();
+  if (lost >= 3) body = '<div role="alert" style="margin: 16px 20px 0; padding: 12px 14px; border-radius: 12px; background: var(--err-soft); color: var(--err); font-size: 13.5px; line-height: 1.5"><strong style="font-weight: 600">This panel lost its connection.</strong> Type <code style="font-family: var(--mono); font-size: 12.5px">/psd-adapt</code> in the chat to open it again. Your job is kept.</div>' + body;
+  root.innerHTML = '<div class="pa ' + theme() + '" style="min-height: 100vh; background: var(--chat); padding: 16px 12px 40px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; color: var(--text)"><section aria-label="PSD Adapt" style="width: 100%; max-width: 680px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden">' + header() + body + '</section>' + lightbox() + '</div>';
+  opened.forEach(function (id) { var d = document.getElementById(id); if (d) d.open = true; });
+  var g1 = document.getElementById('gal'); if (g1) { g1.scrollTop = gTop; galEnd(); }
+  if (aid) { var el = document.getElementById(aid); if (el) { el.focus(); try { el.setSelectionRange(ss, se); } catch (e) {} } }
+}
+
+// ---------- events ----------
+function setSizes(list) { act('sizes', { sizes: list.join(', '), sizeSrc: S.sizeSrc || {} }); S.sizes = list.join(', '); render(); }
+function addCustom() {
+  if (!L.custom.trim()) return;
+  var found = parseSizes(L.custom);
+  if (!found.length) { L.customErr = true; render(); return; }
+  var have = parseSizes(S.sizes || ''); found.forEach(function (s) { if (have.indexOf(s) < 0) have.push(s); });
+  L.custom = ''; L.customErr = false; setSizes(have);
+}
+function pickFile(accept, multiple, cb) { var i = document.createElement('input'); i.type = 'file'; i.accept = accept; i.multiple = !!multiple; i.onchange = function () { cb(Array.prototype.slice.call(i.files || [])); }; i.click(); }
+var handlers = {
+  pickPsd: function () { act('pickPsd'); },
+  removePsd: function () { act('removePsd'); },
+  addCustom: addCustom,
+  clearSizes: function () { setSizes([]); },
+  removeSize: function (v) { setSizes(parseSizes(S.sizes || '').filter(function (s) { return s !== v; })); },
+  uploadBrief: function () { pickFile('.pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.png,.jpg,.jpeg,.pptx', false, function (fs) { var f = fs[0]; if (!f) return; S.briefs = (S.briefs || []).concat([{ name: f.name, status: 'reading' }]); render(); upload(f).then(function (r) { if (!r.ok) throw new Error('upload'); return act('brief', { name: f.name, path: r.path }); }).catch(function () { S.briefs = (S.briefs || []).map(function (b) { return b.name === f.name ? { name: b.name, status: 'error' } : b; }); render(); }); }); },
+  removeBrief: function (v) { act('removeBrief', { name: v }); },
+  openRef: function () { L.refOpen = true; render(); },
+  addRefs: function () { act('addRefs'); },
+  removeRef: function (v) { act('removeRef', { path: v }); },
+  pasteLink: function () { L.linkOpen = true; render(); var el = document.getElementById('link'); if (el) el.focus(); },
+  saveLink: function () { if (L.linkText.trim()) { act('setLink', { link: L.linkText.trim() }); L.linkOpen = false; L.linkText = ''; } },
+  removeLink: function () { act('setLink', { link: '' }); },
+  plan: function () { S.stage = 'planning'; S.rows = []; render(); act('plan'); },
+  cancel: function () { S.stage = 'inputs'; render(); act('cancel'); },
+  toSetup: function () { S.stage = 'inputs'; render(); act('toSetup'); },
+  approve: function (v) { var r = rowOf(v); if (r) r.status = r.status === 'approved' ? 'planned' : 'approved'; render(); act('approve', { name: v }); },
+  approveAll: function () { S.rows.forEach(function (r) { r.status = 'approved'; }); render(); act('approveAll'); },
+  edit: function (v) { var r = rowOf(v); if (!r) return; L.edit = v; L.items = JSON.parse(JSON.stringify(r.items || [])); L.sel = null; L.toolOpen = false; L.lastDel = null; L.askText = ''; L.askSent = false; render(); window.scrollTo({ top: 0, behavior: 'instant' }); var c = document.getElementById('canvas'); if (c) c.scrollIntoView({ block: 'center' }); },
+  cancelEdit: function () { L.edit = null; render(); },
+  saveEdit: function () { act('saveEdit', { name: L.edit, items: L.items }); L.edit = null; render(); },
+  toggleTools: function () { L.toolOpen = !L.toolOpen; render(); },
+  toggleHide: function () { L.items.forEach(function (i) { if (i.key === L.sel) i.hidden = !i.hidden; }); render(); },
+  deleteLayer: function () { var idx = -1; L.items.forEach(function (i, k) { if (i.key === L.sel) idx = k; }); if (idx >= 0) { L.lastDel = L.items[idx]; L.lastDelAt = idx; L.items.splice(idx, 1); L.sel = null; L.toolOpen = false; render(); } },
+  undoDelete: function () { if (L.lastDel) { L.items.splice(L.lastDelAt, 0, L.lastDel); L.sel = L.lastDel.key; L.lastDel = null; render(); } },
+  sendAsk: function () { if (!L.askText.trim()) return; act('ask', { name: L.edit, text: L.askText.trim(), items: L.items }); L.askText = ''; L.askSent = true; var r = rowOf(L.edit); if (r) r.changing = true; render(); },
+  build: function () { S.stage = 'building'; S.psConnected = true; render(); act('build'); },
+  stop: function () { act('stop'); },
+  openPs: function () { act('openPs'); },
+  retry: function (v) { act('retry', { name: v }); },
+  copyPath: function () { act('copyPath'); L.copied = true; render(); setTimeout(function () { L.copied = false; render(); }, 1800); },
+  openFolder: function () { act('openFolder'); },
+  preview: function (v) { L.preview = v; render(); },
+  previewClose: function () { L.preview = null; render(); },
+  previewStep: function (v) { var list = shown().map(function (r) { return r.name; }), i = list.indexOf(L.preview); if (i >= 0) { L.preview = list[(i + Number(v) + list.length) % list.length]; render(); } },
+  pickOut: function () { act('pickOut'); },
+  resetOut: function () { act('resetOut'); },
+  openFile: function (v) { act('openFile', { path: v }); },
+  newJob: function () { L.edit = null; act('newJob'); },
+  adaptMore: function () { L.edit = null; act('adaptMore'); }
+};
+function galEnd() { var g = document.getElementById('gal'); if (g) g.parentNode.classList.toggle('end', g.scrollTop + g.clientHeight >= g.scrollHeight - 4); }
+root.addEventListener('scroll', function (e) { if (e.target.id === 'gal') galEnd(); }, true);
+window.addEventListener('resize', galEnd);
+root.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
+  if (b.getAttribute('data-a') === 'previewClose' && b.getAttribute('role') === 'dialog' && e.target !== b) return;
+  var h = handlers[b.getAttribute('data-a')]; if (h) h(b.getAttribute('data-v'));
+});
+root.addEventListener('input', function (e) {
+  if (e.target.id === 'custom') { L.custom = e.target.value; if (L.customErr) { L.customErr = false; render(); } }
+  if (e.target.id === 'link') L.linkText = e.target.value;
+  if (e.target.id === 'q') { L.q = e.target.value; render(); }
+  if (e.target.id === 'ask') { var was = !!L.askText.trim(); L.askText = e.target.value; if (was !== !!L.askText.trim()) render(); }
+});
+document.addEventListener('keydown', function (e) {
+  if (!L.preview) return;
+  if (e.key === 'Escape') handlers.previewClose();
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') handlers.previewStep(e.key === 'ArrowLeft' ? -1 : 1);
+});
+root.addEventListener('keydown', function (e) {
+  if (e.key === 'Enter' && e.target.id === 'custom') { e.preventDefault(); addCustom(); }
+  if (e.key === 'Enter' && e.target.id === 'link') { e.preventDefault(); handlers.saveLink(); }
+  if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && e.target.id === 'ask') { e.preventDefault(); handlers.sendAsk(); }
+});
+// master file drop: the bytes are copied into Downloads/PSD Adapt/.uploads, then used like a picked file
+root.addEventListener('dragover', function (e) { var z = e.target.closest('#dropzone'); if (z) { e.preventDefault(); z.classList.add('drop-on'); } });
+root.addEventListener('dragleave', function (e) { var z = e.target.closest('#dropzone'); if (z) z.classList.remove('drop-on'); });
+root.addEventListener('drop', function (e) {
+  var z = e.target.closest('#dropzone'); if (!z) return; e.preventDefault();
+  var f = e.dataTransfer.files && e.dataTransfer.files[0]; if (!f) return;
+  if (!/\.ps[db]$/i.test(f.name)) { S.error = 'That is not a PSD or PSB file.'; render(); return; }
+  L.uploading = f.name; render();
+  upload(f).then(function (r) { L.uploading = ''; if (r.ok) act('setPsd', { path: r.path }); }).catch(function () { L.uploading = ''; S.error = 'Could not copy that file. Use Choose file instead.'; render(); });
+});
+// editor: drag to move, corners to resize (in the size's own pixels)
+var drag = null;
+root.addEventListener('pointerdown', function (e) {
+  var l = e.target.closest('.ed-l'); if (!l || !L.edit) return;
+  var key = l.getAttribute('data-k'), it = null; L.items.forEach(function (i) { if (i.key === key) it = i; }); if (!it) return;
+  if (L.sel !== key) { L.sel = key; L.toolOpen = false; render(); l = root.querySelector('.ed-l[data-k="' + CSS.escape(key) + '"]'); }
+  var cv = document.getElementById('canvas'), r = rowOf(L.edit), k = r.w / cv.clientWidth;
+  drag = { it: it, el: l, corner: e.target.getAttribute('data-c'), x: e.clientX, y: e.clientY, box: it.box.slice(), k: k, r: r };
+  l.setPointerCapture(e.pointerId); e.preventDefault();
+});
+root.addEventListener('pointermove', function (e) {
+  if (!drag) return; var dx = (e.clientX - drag.x) * drag.k, dy = (e.clientY - drag.y) * drag.k, b = drag.box.slice(), c = drag.corner;
+  if (!c) { b[0] += dx; b[1] += dy; }
+  else { if (c.indexOf('w') >= 0) { b[0] += dx; b[2] -= dx; } if (c.indexOf('e') >= 0) b[2] += dx; if (c.indexOf('n') >= 0) { b[1] += dy; b[3] -= dy; } if (c.indexOf('s') >= 0) b[3] += dy; }
+  b[2] = Math.max(4, b[2]); b[3] = Math.max(4, b[3]);
+  drag.it.box = b.map(Math.round);
+  var s = drag.el.style; s.left = pct(drag.it.box[0], drag.r.w) + '%'; s.top = pct(drag.it.box[1], drag.r.h) + '%'; s.width = pct(drag.it.box[2], drag.r.w) + '%'; s.height = pct(drag.it.box[3], drag.r.h) + '%';
+});
+root.addEventListener('pointerup', function () { if (drag) { drag = null; render(); } });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render);
+
+// ---------- state from the plugin ----------
+function poll() {
+  fetch('/state?t=' + T).then(function (r) { return r.json(); }).then(function (r) {
+    if (lost) { lost = 0; render(); }
+    if (r.v !== ver) {
+      ver = r.v; var prevChanging = L.edit && rowOf(L.edit) && rowOf(L.edit).changing;
+      S = r.state && r.state.stage ? clean(r.state) : S; L.loaded = true;
+      if (L.edit) { var row = rowOf(L.edit); if (prevChanging && row && !row.changing) L.items = JSON.parse(JSON.stringify(row.items || [])); }
+      if (!drag) render();
+    }
+  }).catch(function () { lost++; if (lost === 3) render(); }).then(function () { setTimeout(poll, lost > 3 ? 1500 : 350); });
+}
+render(); act('ready'); poll();
+})();
+</script>
+</body>
+</html>

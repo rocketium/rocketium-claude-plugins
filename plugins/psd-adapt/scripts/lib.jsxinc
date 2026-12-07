@@ -1,0 +1,35 @@
+// Shared helpers for PSD Adapt ExtendScript (ES3).
+var C = charIDToTypeID, S = stringIDToTypeID;
+function readText(p) { var f = new File(p); f.encoding = "UTF-8"; f.open("r"); var t = f.read(); f.close(); return t; }
+function writeText(p, t) { var f = new File(p); f.encoding = "UTF-8"; f.open("w"); f.write(t); f.close(); }
+function parseJSON(t) { return eval("(" + t + ")"); }
+function toJSON(v) {
+  if (v === null || v === undefined) return "null";
+  var t = typeof v;
+  if (t === "number") return isFinite(v) ? String(Math.round(v * 1000) / 1000) : "null";
+  if (t === "boolean") return v ? "true" : "false";
+  if (t === "string") return '"' + v.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\r/g, "\\n").replace(/\n/g, "\\n").replace(/\t/g, " ") + '"';
+  if (v instanceof Array) { var a = []; for (var i = 0; i < v.length; i++) a.push(toJSON(v[i])); return "[" + a.join(",") + "]"; }
+  var o = []; for (var k in v) if (v.hasOwnProperty(k)) o.push(toJSON(k) + ":" + toJSON(v[k])); return "{" + o.join(",") + "}";
+}
+function px(u) { return u.as("px"); }
+function bnds(l) { var b = l.bounds; return [px(b[0]), px(b[1]), px(b[2]), px(b[3])]; }
+function kindOf(l) {
+  if (l.typename == "LayerSet") return "group";
+  try {
+    if (l.kind == LayerKind.TEXT) return "text";
+    if (l.kind == LayerKind.SMARTOBJECT) return "smartobject";
+    if (l.kind == LayerKind.SOLIDFILL || l.kind == LayerKind.GRADIENTFILL || l.kind == LayerKind.PATTERNFILL) return "fill";
+    if (l.kind == LayerKind.NORMAL) return "pixel";
+  } catch (e) {}
+  return "other";
+}
+function openPsd(path) {
+  var f = new File(path);
+  for (var i = 0; i < app.documents.length; i++) if (app.documents[i].fullName && app.documents[i].fullName.fsName == f.fsName) return { doc: app.documents[i], opened: false };
+  return { doc: app.open(f), opened: true };
+}
+function findById(doc, id) {
+  for (var i = 0; i < doc.layers.length; i++) { var l = doc.layers[i]; try { if (l.id == id) return l; } catch (e) {} }
+  return null;
+}

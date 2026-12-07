@@ -1,0 +1,10 @@
+{
+  "name": "psd-adapt",
+  "version": "0.1.0",
+  "description": "Adapt a master Photoshop file into many sizes: plan each size as a sketch, approve, then Photoshop builds them.",
+  "author": {
+    "name": "PSD Adapt contributors"
+  },
+  "license": "MIT",
+  "types": "./types/index.d.ts"
+}

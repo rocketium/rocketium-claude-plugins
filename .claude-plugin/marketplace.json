@@ -1,0 +1,14 @@
+{
+  "name": "rocketium-claude-plugins",
+  "description": "Claude Code plugins for designers.",
+  "owner": {
+    "name": "Aashish Nandakumar"
+  },
+  "plugins": [
+    {
+      "name": "psd-adapt",
+      "source": "./plugins/psd-adapt",
+      "description": "Adapt a master Photoshop file into many ad sizes with Claude and Photoshop."
+    }
+  ]
+}
