@@ -291,7 +291,7 @@ export const register: Register = on => {
   on('command.run', { command: 'psd-adapt' }, async $ => {
     const w = await startWeb($)
     const url = pageUrl(w)
-    await $.prompt.submit({ text: `[psd-adapt] Open the PSD Adapt panel: call the Browser pane tool preview_start with url "${url}". Then reply with one short line: "PSD Adapt is open on the right."`, consent: 'Typed /psd-adapt' } as never)
+    void $.prompt.submit({ text: `[psd-adapt] Open the PSD Adapt panel: call the Browser pane tool preview_start with url "${url}". Then reply with one short line: "PSD Adapt is open on the right."`, consent: 'Typed /psd-adapt' } as never).catch(() => {})
     return { text: 'Opening PSD Adapt…' }
   })
 
