@@ -31,14 +31,16 @@
     for (var i = 0; i < L.items.length; i++) if (L.items[i].attach) order.push(L.items[i]);
     for (var i = 0; i < order.length; i++) {
       var it = order[i], ls = [], U = null;
+      // a box needs a real size; an empty one would make Photoshop fail
+      it.box = [Number(it.box[0]) || 0, Number(it.box[1]) || 0, Math.max(1, Number(it.box[2]) || 0), Math.max(1, Number(it.box[3]) || 0)];
       if (it.fit == "keep") { got.push({ ids: it.ids, kept: true }); continue; } // keep as it is (fill and adjustment layers that cover any canvas)
       // text overrides: real font size and line width (paragraph text wraps lines), set before measuring
       if (it.text) for (var tk in it.text) { var tl = byId[tk], to = it.text[tk]; if (!tl || kindOf(tl) != "text") continue;
-        try { if (to.width) { if (tl.textItem.kind != TextType.PARAGRAPHTEXT) tl.textItem.kind = TextType.PARAGRAPHTEXT; tl.textItem.width = UnitValue(to.width, "px"); tl.textItem.height = UnitValue(Math.max(200, (to.size || 40) * 8), "px"); }
-              if (to.size) { var old = px(tl.textItem.size), k = to.size / old;
-                // a text box (paragraph) must grow with its font or the words get cut off
-                if (!to.width && tl.textItem.kind == TextType.PARAGRAPHTEXT && k > 1) { tl.textItem.width = UnitValue(px(tl.textItem.width) * k * 1.05, "px"); tl.textItem.height = UnitValue(px(tl.textItem.height) * k * 1.3, "px"); }
-                tl.textItem.size = UnitValue(to.size, "px"); } } catch (e) { notes.push("text " + tk + ": " + e); } }
+        try { setText(tl, to.size, to.width); } catch (e) { notes.push("text " + tk + ": " + e); } }
+      // extend: a frame, card or plate takes the shape of the box by repeating its middle (a scalloped edge gets more scallops), never by stretching
+      if (it.fit == "extend") { var el = byId[it.ids[0]];
+        if (it.box[2] >= 1 && it.box[3] >= 1 && it.ids.length == 1 && el && el.typename != "LayerSet" && kindOf(el) != "text") { try { byId[it.ids[0]] = extendTo(doc, el, it.box[2] / it.box[3], notes); } catch (e) { notes.push("extend " + it.ids[0] + ": " + e); } }
+        else notes.push("extend needs exactly one picture layer: item " + (it.key || i) + " was scaled instead"); }
       for (var j = 0; j < it.ids.length; j++) { var l = byId[it.ids[j]]; if (!l) { notes.push("layer " + it.ids[j] + " not found"); continue; }
         var b = bnds(l); if (b[2] - b[0] < 1 || b[3] - b[1] < 1) continue;
         // a layer clipped to another one (a tone adjustment on the product) moves with it but does not widen the block
@@ -81,7 +83,7 @@
       }
       if (it.role == "background" && ls.length) bgLayer = ls[0].l;
       for (var j = 0; j < ls.length; j++) if (kindOf(ls[j].l) == "text") { var tl2 = ls[j].l; try { var tb = bnds(tl2); texts.push({ id: tl2.id, text: String(tl2.textItem.contents).slice(0, 60), sizePx: Math.round(px(tl2.textItem.size) * sy * 10) / 10, lines: String(tl2.textItem.contents).split(/\r|\n/).length, box: [Math.round(tb[0] - W), Math.round(tb[1] - H), Math.round(tb[2] - tb[0]), Math.round(tb[3] - tb[1])] }); } catch (e) {} }
-      got.push({ ids: it.ids, scale: sx, at: [Math.round(tx - W), Math.round(ty - H), Math.round(nw), Math.round(nh)] });
+      got.push({ key: it.key, ids: it.ids, scale: Math.round(sx * 1000) / 1000, at: [Math.round(tx - W), Math.round(ty - H), Math.round(nw), Math.round(nh)] });
     }
     doc.crop([UnitValue(W, "px"), UnitValue(H, "px"), UnitValue(W + L.w, "px"), UnitValue(H + L.h, "px")]);
     var filled = "none";
@@ -160,4 +162,60 @@ function stretchEdges(doc, ext, b, cw, ch) {
   if (b[2] < cw) { var s2 = strip(b[2] - 2, t, b[2], bt); grow(s2, (cw - b[2] + 2) / 2, 1, AnchorPosition.MIDDLELEFT); var q2 = bnds(s2); s2.translate(UnitValue(cw - q2[2], "px"), UnitValue(0, "px")); mergeDown(s2); }
   if (b[1] > 0) { var s3 = strip(0, b[1], cw, b[1] + 2); grow(s3, 1, (b[1] + 2) / 2, AnchorPosition.BOTTOMCENTER); var q3 = bnds(s3); s3.translate(UnitValue(0, "px"), UnitValue(-q3[1], "px")); mergeDown(s3); }
   if (b[3] < ch) { var s4 = strip(0, b[3] - 2, cw, b[3]); grow(s4, 1, (ch - b[3] + 2) / 2, AnchorPosition.TOPCENTER); var q4 = bnds(s4); s4.translate(UnitValue(0, "px"), UnitValue(ch - q4[3], "px")); mergeDown(s4); }
+}
+
+// Makes a frame/card layer (raster, at master resolution) take the aspect `ar` (w/h) by inserting whole repeats of its middle
+// along the long side. The repeat length is measured from the layer's own edge, so a patterned edge stays continuous.
+function extendTo(doc, l, ar, notes) {
+  if (!(ar > 0) || !isFinite(ar)) return l;
+  var b = bnds(l), w = b[2] - b[0], h = b[3] - b[1], cur = w / h;
+  if (Math.abs(ar / cur - 1) < 0.03) return l;
+  var horiz = ar > cur, D = horiz ? h * ar - w : w / ar - h, span = horiz ? w : h;
+  var P = repeatLength(doc, l, horiz, notes); if (!P) P = Math.max(1, Math.round(span / 6));
+  var n = Math.round(D / P); if (n < 1) return l;
+  if (n > 200) { notes.push("extend: the box is too long for this layer; it was scaled instead"); return l; }
+  var c = Math.round(horiz ? (b[0] + b[2]) / 2 : (b[1] + b[3]) / 2), made = [];
+  function sel(a0, a1) { var r = horiz ? [[a0, b[1] - 1], [a1, b[1] - 1], [a1, b[3] + 1], [a0, b[3] + 1]] : [[b[0] - 1, a0], [b[2] + 1, a0], [b[2] + 1, a1], [b[0] - 1, a1]]; doc.selection.select(r); }
+  function mv(x, d) { x.translate(UnitValue(horiz ? d : 0, "px"), UnitValue(horiz ? 0 : d, "px")); }
+  doc.activeLayer = l; sel(c, (horiz ? b[2] : b[3]) + 1); executeAction(C("CtTL"), undefined, DialogModes.NO); var R = doc.activeLayer; mv(R, n * P); made.push(R);
+  for (var k = 0; k < n; k++) { doc.activeLayer = l; sel(c - P, c); executeAction(C("CpTL"), undefined, DialogModes.NO); var sl = doc.activeLayer; mv(sl, (k + 1) * P); made.push(sl); }
+  doc.selection.deselect();
+  var name = l.name, m = l; for (var i = made.length - 1; i >= 0; i--) m = made[i].merge(); m.name = name;
+  notes.push("extended " + name + (horiz ? " wider" : " taller") + " by " + n + " x " + P + " px");
+  return m;
+}
+// Length of one repeat of a layer's edge pattern (px), from a thin band along its top (horiz) or left edge. 0 when the edge is plain.
+function repeatLength(doc, l, horiz, notes) {
+  var b = bnds(l), w = Math.round(b[2] - b[0]), h = Math.round(b[3] - b[1]), band = Math.max(6, Math.round((horiz ? h : w) * 0.06));
+  var bw = horiz ? w : band, bh = horiz ? band : h, src = app.activeDocument, oldBg = app.backgroundColor, f = new File(Folder.temp + "/psdadapt-band-" + new Date().getTime() + ".raw"), nd = null, data = "";
+  try {
+    var black = new SolidColor(); black.rgb.red = black.rgb.green = black.rgb.blue = 0; app.backgroundColor = black;
+    nd = app.documents.add(UnitValue(bw, "px"), UnitValue(bh, "px"), 72, "band", NewDocumentMode.RGB, DocumentFill.BACKGROUNDCOLOR);
+    app.activeDocument = src; var d = l.duplicate(nd, ElementPlacement.PLACEATBEGINNING);
+    app.activeDocument = nd; var db = bnds(d); d.translate(UnitValue(-db[0], "px"), UnitValue(-db[1], "px"));
+    nd.flatten(); nd.changeMode(ChangeMode.GRAYSCALE); nd.saveAs(f, new RawSaveOptions(), true);
+    f.encoding = "BINARY"; f.open("r"); data = f.read(); f.close();
+  } catch (e) { notes.push("repeat length: " + e); }
+  finally { try { if (nd) nd.close(SaveOptions.DONOTSAVECHANGES); } catch (e) {} app.activeDocument = src; app.backgroundColor = oldBg; try { f.remove(); } catch (e) {} }
+  if (data.length < bw * bh) return 0;
+  var n = horiz ? bw : bh, p = [], lo = 1e9, hi = -1e9;
+  for (var i = 0; i < n; i++) { var s = 0; for (var j = 0; j < (horiz ? bh : bw); j++) s += data.charCodeAt(horiz ? j * bw + i : i * bw + j); p.push(s); if (s < lo) lo = s; if (s > hi) hi = s; }
+  if (hi - lo < 8 * (horiz ? bh : bw)) return 0; // plain edge: any slice repeats cleanly
+  var a = Math.round(n * 0.2), z = Math.round(n * 0.8), best = 1e18, sc = [];
+  for (var L = Math.max(4, Math.round(n * 0.01)); L <= Math.round(n / 4); L++) { var t = 0, c = 0; for (var i = a; i + L < z; i++) { t += Math.abs(p[i] - p[i + L]); c++; } sc[L] = c ? t / c : 1e18; if (sc[L] < best) best = sc[L]; }
+  // the first lag that matches about as well as the best one is one repeat (later matches are multiples of it)
+  for (var L = Math.max(5, Math.round(n * 0.01) + 1); L < Math.round(n / 4); L++) if (sc[L] <= best * 1.25 + 1 && sc[L] <= sc[L - 1] && sc[L] <= sc[L + 1]) return L;
+  return 0;
+}
+
+// Sets a text layer's real (on-canvas) font size and wrap width. A text layer can carry its own scale, so the size the
+// script sets is not the size shown: probe once and correct. Fixed line spacing follows the font size.
+function setText(tl, size, width) {
+  var ti = tl.textItem, c = 1;
+  if (size) { var cur = px(ti.size), lead = null; try { if (!ti.useAutoLeading) lead = px(ti.leading); } catch (e) {}
+    ti.size = UnitValue(size, "px"); var got = px(ti.size); c = got > 0 ? size / got : 1; if (Math.abs(c - 1) > 0.001) ti.size = UnitValue(size * c, "px");
+    if (lead) ti.leading = UnitValue(lead * (size / cur) * c, "px"); }
+  else { var g0 = px(ti.size); ti.size = UnitValue(g0, "px"); var g1 = px(ti.size); c = g1 > 0 ? g0 / g1 : 1; ti.size = UnitValue(g0 * c, "px"); }
+  if (width) { if (ti.kind != TextType.PARAGRAPHTEXT) ti.kind = TextType.PARAGRAPHTEXT;
+    ti.width = UnitValue(width / c, "px"); ti.height = UnitValue(Math.max(200, (size || 40) * 8) / c, "px"); }
 }

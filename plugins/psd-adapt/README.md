@@ -39,8 +39,8 @@ Then start a new Code session so the plugin loads.
 
 1. In the **Code** tab, pick any folder and type `/psd-adapt`. The PSD Adapt panel opens on the right.
 2. **Set up**: choose the master PSD or PSB, add sizes (type them, like `300x250, 728x90`, or upload a brief and Claude finds the sizes in it), and optionally add references such as earlier resizes or brand guidelines. Choose where to save, or keep the default.
-3. **Review**: Claude sends one sketch per size. Approve it, or click it to move and resize boxes, hide elements, or tell Claude what to change.
-4. **Build**: Photoshop builds each size. Keep Photoshop open; you can use other apps meanwhile. Claude checks the sizes in batches of five, marks each batch done in the panel, and fixes what is off, up to three rounds per size.
+3. **Review**: Claude sends a sketch for every size, with up to three layouts when there is more than one good way to arrange it (the first is its recommendation). Swipe or use the arrows to pick a layout, then approve it. Click a sketch to open the editor: move and resize blocks, hide or delete a layer, or tell Claude what to change.
+4. **Build**: Photoshop builds each size. Keep Photoshop open; you can use other apps meanwhile. Claude then reviews every size like a senior designer (spacing, alignment, margins, overlaps, cut-off elements, text size compared with the master), marks each batch of five done in the panel, and fixes what is off, up to three rounds per size.
 5. **Done**: click a size to see it full size. The folder path is shown with a Copy path button.
 
 The first time, macOS asks whether Claude may control Adobe Photoshop. Click **OK**.
@@ -66,7 +66,7 @@ Claude works out the brand from the master file (the company on the logo) and ke
 
 **Stays on your Mac**
 - The panel and the small page server behind it. The server answers only your own computer (127.0.0.1) and needs a one-time key.
-- Your master file (PSD Adapt opens a private copy), the finished PSDs and PNGs, the brand notes, and the working files.
+- Your master file (PSD Adapt opens a private copy), the finished PSDs and PNGs, the brand notes, and the working files (including the small layer pictures the editor shows).
 
 **Sent to Anthropic (Claude)**, as part of your Claude session and under your Claude plan's terms:
 - the master's layer list (layer names, text, positions and sizes) and a preview picture of the master;
@@ -97,12 +97,15 @@ The finish screen shows the total time and the Claude usage cost for the job. Ge
 | `.claude-plugin/plugin.json` | Plugin manifest. |
 | `.claude-plugin/marketplace.json` | Makes this repository installable as a marketplace. |
 | `hooks/register.tsx` | The plugin: the `/psd-adapt` command, the tools Claude calls (`psd_adapt_job`, `psd_adapt_rows`, `psd_adapt_sizes`, `psd_adapt_build`, `psd_adapt_reviewed`, `psd_adapt_brand`, `psd_adapt_done`), the job state, and running Photoshop. |
-| `skills/planning/SKILL.md` | How Claude plans, changes and reviews sizes, and how it keeps brand notes. |
-| `ui/index.html` | The panel page. |
+| `skills/planning/SKILL.md` | How Claude plans and changes sizes (one to three layouts each), and how it keeps brand notes. |
+| `skills/review/SKILL.md` | How Claude reviews the built sizes and fixes them. |
+| `ui/index.html`, `ui/fonts/` | The panel page and its fonts (bundled, so the panel loads nothing from the internet). |
 | `scripts/server.pl` | Serves the panel on 127.0.0.1 (stock macOS Perl, no installs). |
-| `scripts/ps.sh`, `scripts/*.jsx`, `scripts/lib.jsxinc` | Photoshop scripts: read the master's layers, and build one size. |
+| `scripts/ps.sh`, `scripts/*.jsx`, `scripts/lib.jsxinc` | Photoshop scripts: read the master's layers, make small pictures of them for the editor, and build one size. |
 | `types/index.d.ts` | Types for the plugin's saved state. |
 
 ## Licence
 
 MIT. See [LICENSE](LICENSE).
+
+The panel fonts (DM Sans, Source Serif 4, JetBrains Mono, DM Serif Display) are under the SIL Open Font License 1.1; their licences are in `ui/fonts/`. The review checks are written in our own words, inspired by these openly licensed skills: pbakaus/impeccable (Apache-2.0), Deibler/universal-design-principles, AlterLab-IEU/AlterLab-FC-Skills, coreyhaines31/marketingskills and charlie947/social-media-skills (MIT). They do not endorse this plugin.

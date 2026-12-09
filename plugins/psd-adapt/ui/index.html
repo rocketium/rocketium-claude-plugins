@@ -4,40 +4,205 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PSD Adapt</title>
+<link rel="icon" href="data:,">
 <style>
+
 body{margin:0}
 a{color:#B0532F}a:hover{color:#8F3F22}
-.pa{--sans:'Anthropic Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;--serif:'Anthropic Serif','Source Serif 4', 'New York', Georgia, serif;--mono:'Anthropic Mono','JetBrains Mono','SF Mono', Menlo, monospace;font-family:var(--sans);-webkit-font-smoothing:antialiased;transition:background-color .2s}
-.pa-light{--chat:#FAF9F5;--panel:#FFFFFF;--well:#F5F4ED;--well-2:#F0EEE6;--line:rgba(31,30,29,0.12);--line-strong:rgba(31,30,29,0.26);--text:#141413;--text-2:#5E5D59;--text-3:#73726C;--accent:#D97757;--accent-soft:rgba(217,119,87,0.12);--accent-text:#B0532F;--btn:#141413;--btn-text:#FAF9F5;--btn-2:rgba(115,114,108,0.10);--ok:#3F7A2E;--ok-soft:rgba(85,138,66,0.13);--warn:#8A6410;--warn-soft:rgba(201,168,45,0.16);--err:#B3372E;--err-soft:rgba(179,55,46,0.10);--l-bg:#ECEAE2;--l-bg-bar:#CFCBBD;--l-photo:#8FC2B2;--l-photo-edge:#4F9584;--l-photo-bar:#B9B4A4;--l-text:#A8A0EA;--l-text-edge:#6C62CF;--l-claim:#F0C674;--l-claim-edge:#C99A33;--l-logo:#2E2E2B;--l-logo-edge:#000000;--l-cta:#E06A44;--l-cta-edge:#B24A28;--shadow:0 1px 2px rgba(20,20,19,0.04),0 10px 30px rgba(20,20,19,0.06)}
-.pa-dark{--chat:#262624;--panel:#30302E;--well:#262624;--well-2:#1F1E1D;--line:rgba(222,220,209,0.12);--line-strong:rgba(222,220,209,0.26);--text:#FAF9F5;--text-2:#C2C0B6;--text-3:#9C9A92;--accent:#D97757;--accent-soft:rgba(217,119,87,0.16);--accent-text:#EBA088;--btn:#FAF9F5;--btn-text:#141413;--btn-2:rgba(222,220,209,0.08);--ok:#8DBF78;--ok-soft:rgba(141,191,120,0.14);--warn:#E2C25E;--warn-soft:rgba(226,194,94,0.13);--err:#EE8A80;--err-soft:rgba(238,138,128,0.13);--l-bg:#3A3936;--l-bg-bar:#57554F;--l-photo:#3F8573;--l-photo-edge:#6DB8A4;--l-photo-bar:#5C5A54;--l-text:#6A61C9;--l-text-edge:#A39BF0;--l-claim:#B8903F;--l-claim-edge:#E6C277;--l-logo:#ECEAE2;--l-logo-edge:#FFFFFF;--l-cta:#E06A44;--l-cta-edge:#F39A7B;--shadow:0 1px 2px rgba(0,0,0,0.2),0 10px 30px rgba(0,0,0,0.25)}
-.pa button{font-family:inherit;cursor:pointer;transition:transform .12s cubic-bezier(.2,.8,.2,1),filter .15s,background-color .15s,box-shadow .15s,opacity .15s}
-.pa button:not(:disabled):hover{filter:brightness(0.95)}
-.pa-dark button:not(:disabled):hover{filter:brightness(1.18)}
-.pa button:not(:disabled):active{transform:scale(.97)}
-.pa button[data-a="pickPsd"]:not(:disabled):active{transform:scale(.995)}
-.pa article{transition:border-color .2s,box-shadow .2s}
-.pa article:hover{box-shadow:0 2px 10px rgba(20,20,19,0.07)}
+.pa{--sans:'Anthropic Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;--serif:'Anthropic Serif','Source Serif 4', Georgia, serif;--mono:'Anthropic Mono','JetBrains Mono','SF Mono', Menlo, monospace;font-family:var(--sans);-webkit-font-smoothing:antialiased;transition:background-color .2s}
+.pa-light{--chat:#FAF9F5;--panel:#FFFFFF;--well:#F5F4ED;--well-2:#F0EEE6;--line:rgba(31,30,29,0.12);--line-strong:rgba(31,30,29,0.26);--text:#141413;--text-2:#5E5D59;--text-3:#73726C;--accent:#D97757;--accent-soft:rgba(217,119,87,0.12);--accent-text:#B0532F;--btn:#141413;--btn-text:#FAF9F5;--btn-2:rgba(115,114,108,0.10);--ok:#3F7A2E;--ok-soft:rgba(85,138,66,0.13);--warn:#8A6410;--warn-soft:rgba(201,168,45,0.16);--err:#B3372E;--err-soft:rgba(179,55,46,0.10);--l-bg:#E8E6DC;--l-bg-bar:#D8D5CA;--l-photo:#BCD1CA;--l-photo-bar:#C4D8D0;--l-text:#CBCADB;--l-claim:#E0D3BF;--l-logo:#3D3D3A;--l-cta:#D97757;--l-head:#6B6A64;--l-sub:#B3B1A8;--l-photo-ink:#7FA597;--warn-fill:#F2C94C;--warn-ink:#3D2E00;--shadow:0 1px 2px rgba(20,20,19,0.04),0 10px 30px rgba(20,20,19,0.06)}
+.pa-dark{--chat:#262624;--panel:#30302E;--well:#262624;--well-2:#1F1E1D;--line:rgba(222,220,209,0.12);--line-strong:rgba(222,220,209,0.26);--text:#FAF9F5;--text-2:#C2C0B6;--text-3:#9C9A92;--accent:#D97757;--accent-soft:rgba(217,119,87,0.16);--accent-text:#EBA088;--btn:#FAF9F5;--btn-text:#141413;--btn-2:rgba(222,220,209,0.08);--ok:#8DBF78;--ok-soft:rgba(141,191,120,0.14);--warn:#E2C25E;--warn-soft:rgba(226,194,94,0.13);--err:#EE8A80;--err-soft:rgba(238,138,128,0.13);--l-bg:#3D3D3A;--l-bg-bar:#4A4945;--l-photo:#4F665E;--l-photo-bar:#4A5F57;--l-text:#5A5970;--l-claim:#6B6253;--l-logo:#E8E6DC;--l-cta:#D97757;--l-head:#D1CFC5;--l-sub:#87867F;--l-photo-ink:#8FB8A9;--warn-fill:#E8C55A;--warn-ink:#2A2100;--shadow:0 1px 2px rgba(0,0,0,0.2),0 10px 30px rgba(0,0,0,0.25)}
+/* Wireframe layers: each layer type gets its own simple symbol */
+.wf-l{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;overflow:hidden;border:0;margin:0;padding:0;font:inherit;background:transparent}
+.wf-photo{background:var(--l-photo);border-radius:2px}
+.wf-photo svg{width:30%;max-width:28px;min-width:5px;height:auto;aspect-ratio:1;color:var(--l-photo-ink)}
+.wf-text{flex-direction:column;align-items:flex-start;gap:14%}
+.wf-text i{display:block;width:100%;height:30%;max-height:14px;min-height:1px;border-radius:2px;background:var(--l-head)}
+.wf-text i+i{width:66%}
+.wf-claim i{height:28%;max-height:6px;background:var(--l-sub)}
+.wf-claim i+i{width:52%}
+.wf-logo{justify-content:flex-start;gap:8%}
+.wf-logo b{display:block;height:72%;max-height:18px;aspect-ratio:1;border-radius:50%;background:var(--l-logo);flex:none}
+.wf-logo i{display:block;flex:1;height:34%;max-height:7px;border-radius:2px;background:var(--l-logo)}
+.wf-cta{background:var(--l-cta);border-radius:99px}
+.wf-cta i{display:block;width:46%;height:22%;max-height:5px;min-height:1px;border-radius:2px;background:rgba(255,255,255,0.92)}
+.wf-hid{background:repeating-linear-gradient(135deg,var(--line-strong) 0 1px,transparent 1px 6px);outline:1.5px dashed var(--text-3);outline-offset:-1.5px;color:var(--text-3);font-size:11px;font-weight:500;gap:4px;white-space:nowrap}
+/* Text layers in previews: a faint box with a "T" so they read as text, whatever the layout */
+.pa-light{--l-textbox:rgba(107,106,100,0.12);--l-claimbox:rgba(201,168,45,0.22);--l-claimink:#7A5A0A}
+.pa-dark{--l-textbox:rgba(209,207,197,0.10);--l-claimbox:rgba(226,194,94,0.16);--l-claimink:#E2C25E}
+.wf-text{flex-direction:row;align-items:center;justify-content:flex-start;gap:0;padding-left:3%;background:var(--l-textbox);border-radius:2px;color:var(--l-head)}
+.wf-text svg{height:64%;max-height:20px;min-height:3px;width:auto;aspect-ratio:1;flex:none}
+.wf-claim{color:var(--l-sub)}
+.wf-claim svg{height:52%;max-height:13px}
+/* Real content, used only in the selected-layer card */
+.wf-t{display:block;max-width:100%;overflow:hidden;line-height:1.05;white-space:normal;text-align:left}
+.wf-text .wf-t{font-family:'DM Serif Display',Georgia,serif;color:var(--l-head);letter-spacing:-0.01em}
+.wf-claim .wf-t{font-family:'DM Sans',system-ui,sans-serif;font-weight:500;color:var(--l-sub);letter-spacing:0}
+.wf-logo .wf-t{font-family:'DM Sans',system-ui,sans-serif;font-weight:600;letter-spacing:0.12em;color:var(--l-logo);white-space:nowrap}
+.wf-cta .wf-t{font-family:'DM Sans',system-ui,sans-serif;font-weight:600;color:#FFFFFF;white-space:nowrap;text-align:center}
+/* One placeholder per layer type: an icon that says what it is, plus its name when the box is big enough */
+.wf-l{container-type:size}
+.wf-ic{flex:none;height:58%;max-height:16px;min-height:3px;width:auto;aspect-ratio:1}
+.wf-lbl{display:none;min-width:0;margin-left:5px;font-family:var(--sans);font-size:10.5px;font-weight:600;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@container (min-width: 70px) and (min-height: 14px){.wf-lbl{display:block}}
+.wf-photo{color:var(--l-photo-ink)}
+.wf-photo .wf-ic{height:34%;max-height:26px}
+.wf-text{background:var(--l-textbox);color:var(--l-head);padding:0 4%}
+.wf-text .wf-ic{height:60%;max-height:18px}
+.wf-claim{background:var(--l-claimbox);color:var(--l-claimink);border-radius:99px;padding:0 4%}
+.wf-claim .wf-ic{height:62%;max-height:14px}
+.wf-logo{color:var(--l-logo);padding:0;gap:0}
+.wf-logo .wf-ic{height:76%;max-height:18px}
+.wf-cta{color:#FFFFFF;gap:0}
+.wf-cta .wf-ic{height:46%;max-height:13px}
+.wf-foot{justify-content:flex-start;color:var(--l-sub);padding:0 1%}
+.wf-foot .wf-ic{height:80%;max-height:10px}
+.wf-foot .wf-lbl{font-size:9.5px;font-weight:500}
+/* More layer types for the full sample creative */
+.pa-light{--l-model:#E9D3CE;--l-model-ink:#9A5B53;--l-pricebox:rgba(42,120,214,0.14);--l-priceink:#245C9E;--l-shape:rgba(217,119,87,0.16);--l-badge:#C2453A}
+.pa-dark{--l-model:#55403D;--l-model-ink:#E6B9B1;--l-pricebox:rgba(106,155,204,0.2);--l-priceink:#A8C9EE;--l-shape:rgba(217,119,87,0.2);--l-badge:#C2453A}
+.wf-bg{align-items:flex-start;justify-content:flex-start;padding:5px;color:var(--text-3)}
+.wf-bg .wf-ic{height:12px;max-height:12px;min-height:0}
+.wf-bg .wf-lbl{font-size:9.5px;font-weight:500}
+.wf-model{background:var(--l-model);color:var(--l-model-ink);border-radius:2px}
+.wf-model .wf-ic{height:36%;max-height:26px}
+.wf-logo{outline:1.5px dashed var(--l-logo);outline-offset:-1.5px;border-radius:5px;justify-content:center;padding:0 3%}
+.wf-logo .wf-ic{height:62%;max-height:16px}
+.wf-sub .wf-ic{height:48%;max-height:12px}
+.wf-text.wf-body{background:transparent;outline:1px dashed var(--l-sub);outline-offset:-1px;color:var(--l-sub)}
+.wf-price{background:var(--l-pricebox);color:var(--l-priceink);border-radius:4px;padding:0 4%;justify-content:flex-start}
+.wf-price .wf-ic{height:56%;max-height:14px}
+.wf-badge{background:var(--l-badge);color:#FFFFFF;border-radius:50%}
+.wf-badge .wf-ic{height:50%;max-height:16px}
+.wf-badge .wf-lbl{display:none}
+.wf-icons{color:var(--l-head);justify-content:flex-start;padding:0 2%}
+.wf-icons .wf-ic{height:70%;max-height:16px}
+.wf-shape{background:var(--l-shape);border-radius:50%}
+/* Picture-only placeholders: no words, each type drawn the way it looks in an ad */
+.pa-light{--l-subbar:#9A988F;--l-pricestrike:rgba(36,92,158,0.32)}
+.pa-dark{--l-subbar:#A8A69D;--l-pricestrike:rgba(168,201,238,0.38)}
+.wf-lbl{display:none}
+.wf-text:not(.wf-claim) .wf-ic{display:none}
+/* headline: two thick lines */
+.wf-text{padding:0;background:linear-gradient(var(--l-head),var(--l-head)) 0 18% / 100% 30% no-repeat,linear-gradient(var(--l-head),var(--l-head)) 0 82% / 62% 30% no-repeat}
+/* subheadline: one medium line */
+.wf-text.wf-sub{background:linear-gradient(var(--l-subbar),var(--l-subbar)) 0 50% / 82% 44% no-repeat}
+/* body text: a block of thin lines */
+.wf-text.wf-body{outline:none;background:repeating-linear-gradient(to bottom,var(--l-sub) 0 12%,transparent 12% 26%)}
+/* claim: a plain text layer, marked with a "Tt" text icon */
+.wf-text.wf-claim{background:var(--l-textbox);color:var(--l-head);border-radius:2px;padding:0 4%}
+.wf-text.wf-claim .wf-ic{height:64%;max-height:16px}
+/* price: big new price, small struck-through old price */
+.wf-price{background:linear-gradient(var(--l-priceink),var(--l-priceink)) 10% 50% / 46% 50% no-repeat,linear-gradient(var(--l-priceink),var(--l-priceink)) 88% 50% / 26% 2px no-repeat,linear-gradient(var(--l-pricestrike),var(--l-pricestrike)) 88% 50% / 26% 28% no-repeat,var(--l-pricebox)}
+.wf-price .wf-ic{display:none}
+/* button: orange pill with a label line and an arrow */
+.wf-cta{background:linear-gradient(#FFFFFF,#FFFFFF) 22% 50% / 38% 16% no-repeat,var(--l-cta);justify-content:flex-end;padding-right:10%}
+/* footnote: an asterisk followed by a thin line */
+.wf-foot{background:linear-gradient(var(--l-sub),var(--l-sub)) 100% 50% / 80% 1.5px no-repeat}
+
+/* ===== Layer placeholders (final system — these rules win over the older ones above) =====
+   Each layer family has one colour (--h): teal = pictures, rose = people, violet = brand, ink = text,
+   blue = claims, amber = price, red = sale, orange = action.
+   A placeholder = a soft tint with a thin outline, a small type badge (an icon designers already know:
+   H1, H2, ¶, shield-tick, tag, %, click-cursor, package, person) and a drawing of its content. No words. */
+.pa-light{--h-img:#2F8F83;--h-person:#C0566B;--h-brand:#6D4FC2;--h-text:#5B5852;--h-trust:#2F6FD6;--h-offer:#C27A0E;--h-sale:#D33A3A;--h-action:#D97757;--chip-ink:#FFFFFF;--l-chip:#FFFFFF}
+.pa-dark{--h-img:#6FC5B8;--h-person:#E99AAA;--h-brand:#A996F0;--h-text:#D6D3CE;--h-trust:#86AEF2;--h-offer:#F0B75A;--h-sale:#F07A7A;--h-action:#E08A6B;--chip-ink:#1F1E1D;--l-chip:#262624}
+.pa .wf-l{--h:var(--h-text);border-radius:4px;padding:0;gap:0;color:var(--h);outline:none;background:color-mix(in srgb,var(--h) 9%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--h) 40%,transparent)}
+/* the type badge */
+.pa .wf-l .wf-ic{display:block;position:absolute;top:3px;left:3px;right:auto;bottom:auto;transform:none;width:auto;min-width:0;max-width:none;height:min(16px,calc(100% - 6px));min-height:0;max-height:none;aspect-ratio:1;padding:2px;box-sizing:border-box;border-radius:4px;background:var(--h);color:var(--chip-ink);stroke-width:2.4;box-shadow:none;flex:none}
+/* the content drawing, to the right of the badge */
+.pa .wf-l .wf-c{display:block;position:absolute;left:24px;right:7%;top:26%;bottom:26%;width:auto;height:auto;min-height:0;max-height:none;border-radius:0;flex:none;font-style:normal;background:none}
+/* text family: no frame, just the badge and the lines (like real type on a layout) */
+.pa .wf-l.wf-text,.pa .wf-l.wf-foot{background:transparent;box-shadow:none;overflow:visible}
+.pa .wf-l.wf-text .wf-ic,.pa .wf-l.wf-foot .wf-ic{top:50%;transform:translateY(-50%);left:0;height:max(11px,min(16px,100%))}
+.pa .wf-l.wf-text .wf-c,.pa .wf-l.wf-foot .wf-c{left:21px;right:0}
+.pa .wf-l.wf-text .wf-c{top:12%;bottom:12%;background:linear-gradient(var(--h),var(--h)) 0 0 / 100% 38% no-repeat,linear-gradient(var(--h),var(--h)) 0 100% / 62% 38% no-repeat;opacity:.85}
+.pa .wf-l.wf-text.wf-sub .wf-c{top:22%;bottom:22%;background:linear-gradient(var(--h),var(--h)) 0 50% / 86% 100% no-repeat;opacity:.55}
+.pa .wf-l.wf-text.wf-body .wf-c{top:6%;bottom:6%;background:repeating-linear-gradient(to bottom,var(--h) 0 2px,transparent 2px 6px);opacity:.45}
+.pa .wf-l.wf-foot{--h:var(--h-text)}
+.pa .wf-l.wf-foot .wf-c{top:0;bottom:0;background:linear-gradient(var(--h),var(--h)) 0 50% / 100% 1.5px no-repeat;opacity:.45}
+/* claim: blue shield with a tick, then its line */
+.pa .wf-l.wf-text.wf-claim{--h:var(--h-trust)}
+.pa .wf-l.wf-text.wf-claim .wf-c{top:24%;bottom:24%;background:linear-gradient(var(--h),var(--h)) 0 50% / 92% 100% no-repeat;opacity:.6}
+/* price: amber, a tag; big new price, small crossed-out old price */
+.pa .wf-l.wf-price{--h:var(--h-offer)}
+.pa .wf-l.wf-price .wf-c{top:20%;bottom:20%;opacity:.9;background:linear-gradient(var(--h),var(--h)) 0 50% / 52% 70% no-repeat,linear-gradient(var(--h),var(--h)) 100% 50% / 32% 1.5px no-repeat,linear-gradient(color-mix(in srgb,var(--h) 35%,transparent),color-mix(in srgb,var(--h) 35%,transparent)) 100% 50% / 32% 36% no-repeat}
+/* badge: red sale sticker with a big % */
+.pa .wf-l.wf-badge{--h:var(--h-sale);background:var(--h);border-radius:50%;box-shadow:0 0 0 2px var(--l-chip),0 2px 8px rgba(0,0,0,.18)}
+.pa .wf-l.wf-badge .wf-ic{position:static;height:56%;padding:0;background:transparent;color:#FFFFFF;stroke-width:2.6}
+.pa .wf-l.wf-badge .wf-c{display:none}
+/* button: solid orange pill, white label line, click-arrow on a white disc */
+.pa .wf-l.wf-cta{--h:var(--h-action);background:var(--h);border-radius:999px;box-shadow:0 2px 8px color-mix(in srgb,var(--h) 40%,transparent)}
+.pa .wf-l.wf-cta .wf-ic{top:50%;left:auto;right:5%;transform:translateY(-50%);height:min(20px,76%);border-radius:50%;padding:3px;background:#FFFFFF;color:var(--h);stroke-width:2.2}
+.pa .wf-l.wf-cta .wf-c{left:14%;right:42%;top:42%;bottom:42%;background:#FFFFFF;border-radius:2px;opacity:.95}
+/* pictures: striped photo placeholder with the icon on a white disc in the middle */
+.pa .wf-l.wf-photo{--h:var(--h-img)}
+.pa .wf-l.wf-model{--h:var(--h-person)}
+.pa .wf-l.wf-photo,.pa .wf-l.wf-model{background:color-mix(in srgb,var(--h) 13%,transparent)}
+.pa .wf-l.wf-photo .wf-ic,.pa .wf-l.wf-model .wf-ic{position:static;height:min(34px,46%);padding:clamp(1px,5%,7px);border-radius:50%;background:var(--l-chip);color:var(--h);stroke-width:1.9;box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.pa .wf-l.wf-photo .wf-c,.pa .wf-l.wf-model .wf-c{display:none}
+/* background image: a faint wash, badge tucked in the bottom-right corner */
+.pa .wf-l.wf-bg{--h:var(--h-img);border-radius:0;box-shadow:none;background:linear-gradient(160deg,color-mix(in srgb,var(--h) 7%,transparent),transparent 60%)}
+.pa .wf-l.wf-bg .wf-ic{top:auto;left:auto;right:4px;bottom:4px;height:16px}
+.pa .wf-l.wf-bg .wf-c{display:none}
+/* logo: violet dashed slot with a filled brand mark */
+.pa .wf-l.wf-logo{--h:var(--h-brand);border-radius:6px;box-shadow:none;background:color-mix(in srgb,var(--h) 7%,transparent);outline:1.5px dashed color-mix(in srgb,var(--h) 60%,transparent);outline-offset:-1.5px}
+.pa .wf-l.wf-logo .wf-ic{position:static;height:min(22px,72%);border-radius:50%;padding:3px}
+.pa .wf-l.wf-logo .wf-c{display:none}
+/* feature icons: a row of little dots */
+.pa .wf-l.wf-icons{--h:var(--h-img)}
+.pa .wf-l.wf-icons .wf-c{top:18%;bottom:18%;background:radial-gradient(circle closest-side,var(--h) 0 72%,transparent 76%) 0 50% / 33.3% 100% repeat-x;opacity:.6}
+/* decorative shape: soft gradient circle */
+.pa .wf-l.wf-shape{--h:var(--h-action);border-radius:50%;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--h) 30%,transparent),color-mix(in srgb,var(--h) 8%,transparent) 70%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--h) 22%,transparent)}
+.pa .wf-l.wf-shape .wf-c{display:none}
+.pa .wf-l.wf-panel{--h:var(--h-action);border-radius:6px;background:color-mix(in srgb,var(--h) 7%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--h) 30%,transparent)}
+.pa .wf-l.wf-panel .wf-c,.pa .wf-l.wf-panel .wf-ic{display:none}
+/* hidden layer (Edit screen) */
+.pa .wf-l.wf-hid{--h:var(--text-3);background:repeating-linear-gradient(135deg,var(--line-strong) 0 1px,transparent 1px 6px);box-shadow:none;outline:1.5px dashed var(--text-3);outline-offset:-1.5px;color:var(--text-3)}
+/* "Tt" tile for text layers in the selected-layer card */
+.pa .wf-l.wf-tt{--h:var(--h-text);border-radius:8px;box-shadow:none;background:color-mix(in srgb,var(--h) 12%,transparent)}
+.pa .wf-l.wf-tt .wf-ic{position:static;height:60%;padding:0;background:transparent;color:var(--h);stroke-width:2.2}
+.pa .wf-l.wf-tt .wf-c{display:none}
+/* Reduced set: text layers are lines only (no badges); pictures are one plain photo wireframe */
+.pa .wf-l.wf-text .wf-ic,.pa .wf-l.wf-foot .wf-ic,.pa .wf-l.wf-cta .wf-ic{display:none}
+.pa .wf-l.wf-text .wf-c,.pa .wf-l.wf-foot .wf-c{left:0}
+.pa .wf-l.wf-cta .wf-c{left:24%;right:24%}
+/* the model photo is the background: same photo wireframe, a little lighter, no outline */
+.pa .wf-l.wf-model{border-radius:0;box-shadow:none;background:color-mix(in srgb,var(--h) 12%,transparent)}
+.pa .wf-l.wf-model .wf-ic{position:absolute;top:auto;left:auto;right:5px;bottom:5px;height:min(20px,40%);padding:3px}
+.pa button{font-family:inherit;cursor:pointer}
 .pa button:disabled{cursor:not-allowed}
 .pa input,.pa select,.pa textarea{font-family:inherit}
 .pa :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .pa-spin{animation:pa-spin .9s linear infinite}
+.pa-snap{scrollbar-width:none}.pa-snap::-webkit-scrollbar{display:none}
+.pa-star{cursor:default}
+.pa-star::after{content:attr(data-tip);position:absolute;left:0;top:calc(100% + 6px);white-space:nowrap;padding:4px 8px;border-radius:6px;background:var(--btn);color:var(--btn-text);font-size:11.5px;font-weight:500;line-height:1.2;opacity:0;pointer-events:none;transform:translateY(-2px);transition:opacity .12s,transform .12s;z-index:5}
+.pa-star:hover::after,.pa-star:focus-visible::after{opacity:1;transform:none}
 .pa-shim{background:linear-gradient(90deg,var(--well-2) 0%,var(--line-strong) 50%,var(--well-2) 100%);background-size:200% 100%;animation:pa-sh 1.3s linear infinite}
 @keyframes pa-spin{to{transform:rotate(360deg)}}
 @keyframes pa-sh{from{background-position:200% 0}to{background-position:-200% 0}}
-@media (prefers-reduced-motion:reduce){.pa-spin,.pa-shim{animation:none}}
+/* ---- page-only rules (not in the prototype): motion polish, editor drag, gallery, lightbox ---- */
+.pa button{transition:transform .12s cubic-bezier(.2,.8,.2,1),filter .15s,background-color .15s,box-shadow .15s,opacity .15s}
+.pa button:not(:disabled):hover{filter:brightness(0.95)}
+.pa-dark button:not(:disabled):hover{filter:brightness(1.18)}
+.pa button:not(:disabled):active{transform:scale(.97)}
+.pa button[data-a="pickPsd"]:not(:disabled):active{transform:scale(.995)}
+.pa button.wf-l:not(:disabled):hover{filter:none}
+.pa button.wf-l:not(:disabled):active{transform:none}
+.pa article{transition:border-color .2s,box-shadow .2s}
+.pa article:hover{box-shadow:0 2px 10px rgba(20,20,19,0.07)}
+@media (prefers-reduced-motion:reduce){.pa-spin,.pa-shim{animation:none}.pa-snap{scroll-behavior:auto!important}}
 details[open] .chev{transform:rotate(180deg)}
 summary::-webkit-details-marker{display:none}
 .pa .gal{-webkit-mask-image:linear-gradient(#000 calc(100% - 72px),transparent);mask-image:linear-gradient(#000 calc(100% - 72px),transparent)}
 .pa .galwrap.end .gal{-webkit-mask-image:none;mask-image:none}
 .pa .galmore{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 11px;border-radius:99px;background:var(--panel);border:1px solid var(--line);box-shadow:0 2px 8px rgba(20,20,19,.08);font-size:12px;font-weight:500;color:var(--text-2);pointer-events:none;transition:opacity .2s}
 .pa .galwrap.end .galmore{opacity:0}
-.pa .thumb-hint{position:absolute;right:10px;bottom:10px;display:flex;align-items:center;gap:5px;height:26px;padding:0 9px;border-radius:8px;background:var(--panel);color:var(--text);font-size:12px;font-weight:500;box-shadow:0 1px 3px rgba(20,20,19,.12);opacity:0;transform:translateY(3px);transition:opacity .15s,transform .15s}
-.pa .thumb:hover .thumb-hint,.pa .thumb:focus-visible .thumb-hint{opacity:1;transform:none}
-.pa .thumb:not(:disabled):hover{filter:none}
-.pa .thumb:not(:disabled):active{transform:none}
 .drop-on{border-color:var(--accent)!important;background:var(--accent-soft)!important}
 .ed-l{touch-action:none;cursor:move}
-.ed-h{position:absolute;width:7px;height:7px;background:var(--panel);border:1.5px solid var(--accent);z-index:5}
+.ed-l button{cursor:inherit}
+.ed-h{position:absolute;width:7px;height:7px;background:var(--panel);border:1.5px solid var(--accent);box-sizing:content-box;z-index:5}
 </style>
 </head>
 <body>
@@ -47,24 +212,46 @@ summary::-webkit-details-marker{display:none}
 'use strict';
 var T = new URLSearchParams(location.search).get('t') || '';
 var S = { stage: 'inputs', sizes: '', rows: [], refFiles: [], briefs: [], sizeSrc: {} };
-var L = { custom: '', customErr: false, refOpen: false, linkOpen: false, linkText: '', edit: null, items: null, sel: null, toolOpen: false, lastDel: null, askText: '', askSent: false, copied: false, uploading: '', loaded: false };
+var L = { custom: '', customErr: false, refOpen: false, linkOpen: false, linkText: '', edit: null, items: null, sel: null, lastDel: null, askText: '', askSent: false, copied: false, uploading: '', loaded: false, warnOpen: {}, costOpen: false };
 var ver = -1, lost = 0;
 var root = document.getElementById('app');
+
+// ---------- bundled fonts (the page server wants the token on every request, so the @font-face block is built here) ----------
+(function () {
+  var q = '?t=' + encodeURIComponent(T);
+  var LAT = 'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD';
+  var EXT = 'U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF';
+  function ff(fam, file, w, range) { return "@font-face{font-family:'" + fam + "';font-style:normal;font-weight:" + w + ";font-display:swap;src:url(fonts/" + file + q + ") format('woff2');unicode-range:" + range + '}'; }
+  var st = document.createElement('style');
+  st.textContent = [ff('DM Sans', 'dmsans-latin-ext.woff2', '400 600', EXT), ff('DM Sans', 'dmsans-latin.woff2', '400 600', LAT),
+    ff('Source Serif 4', 'sourceserif4-latin-ext.woff2', '400 600', EXT), ff('Source Serif 4', 'sourceserif4-latin.woff2', '400 600', LAT),
+    ff('JetBrains Mono', 'jetbrainsmono-latin.woff2', '400 500', LAT), ff('DM Serif Display', 'dmserifdisplay-latin.woff2', '400', LAT)].join('\n');
+  document.head.appendChild(st);
+})();
 
 // ---------- helpers ----------
 function esc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
 // the page only trusts what it can check: sizes like 300x250, number-only boxes, known kinds
-var SIZE = /^\d{1,5}x\d{1,5}$/, KINDS = { photo: 1, logo: 1, text: 1, button: 1, shape: 1, other: 1 };
+var SIZE = /^\d{1,5}x\d{1,5}$/;
+var KINDS = { bg: 1, photo: 1, model: 1, logo: 1, headline: 1, sub: 1, body: 1, claim: 1, price: 1, badge: 1, cta: 1, icons: 1, foot: 1, shape: 1 };
+var OLDK = { text: 'headline', button: 'cta', other: 'shape' };
+function kindOf(k) { k = OLDK[k] || k; return KINDS[k] ? k : 'shape'; }
 function num(v) { v = Number(v); return isFinite(v) ? v : 0; }
+function cleanItems(a) {
+  return (Array.isArray(a) ? a : []).filter(function (it) { return it && Array.isArray(it.box) && it.box.length === 4; }).map(function (it) {
+    it.box = it.box.map(num); it.kind = kindOf(it.kind); it.key = String(it.key || ''); it.ids = Array.isArray(it.ids) ? it.ids : []; return it;
+  });
+}
 function clean(st) {
   st.rows = (Array.isArray(st.rows) ? st.rows : []).filter(function (r) { return r && SIZE.test(String(r.name)); }).map(function (r) {
     var wh = String(r.name).split('x');
     r.w = +wh[0]; r.h = +wh[1];
-    r.items = (Array.isArray(r.items) ? r.items : []).filter(function (it) { return it && Array.isArray(it.box) && it.box.length === 4; }).map(function (it) {
-      it.box = it.box.map(num); it.kind = KINDS[it.kind] ? it.kind : 'other'; it.key = String(it.key || ''); return it;
-    });
+    r.items = cleanItems(r.items);
+    r.options = (Array.isArray(r.options) ? r.options : []).filter(function (o) { return o && typeof o === 'object'; }).map(function (o) { return { note: o.note, warn: o.warn, items: cleanItems(o.items) }; });
+    r.choice = r.options.length ? Math.max(0, Math.min(r.options.length - 1, Math.floor(num(r.choice)))) : 0;
     return r;
   });
+  if (!st.layerInfo || typeof st.layerInfo !== 'object') st.layerInfo = {};
   return st;
 }
 function dims(n) { return esc(n).replace('x', '×'); }
@@ -74,50 +261,91 @@ function act(action, data) { return fetch('/action?t=' + T, { method: 'POST', bo
 function upload(file) {
   return fetch('/upload?t=' + T + '&name=' + encodeURIComponent(file.name), { method: 'POST', body: file }).then(function (r) { return r.json(); });
 }
+function fileUrl(p) { return esc((S.filesBase || '') + encodeURIComponent(p) + '&v=' + encodeURIComponent(String(ver))); }
 function rowOf(name) { for (var i = 0; i < S.rows.length; i++) if (S.rows[i].name === name) return S.rows[i]; return null; }
-var KIND = { photo: 'var(--l-photo)', logo: 'var(--l-logo)', text: 'var(--l-text)', button: 'var(--l-cta)', shape: 'var(--l-claim)', other: 'var(--l-claim)' };
-var EDGE = { photo: 'var(--l-photo-edge)', logo: 'var(--l-logo-edge)', text: 'var(--l-text-edge)', button: 'var(--l-cta-edge)', shape: 'var(--l-claim-edge)', other: 'var(--l-claim-edge)' };
-var KNAME = { photo: 'Product photo', logo: 'Logo', text: 'Text', button: 'Button', shape: 'Shape', other: 'Layer' };
 function pct(v, of) { return (v / of * 100).toFixed(2); }
-// Striped area: canvas the background picture does not cover (Photoshop extends it).
+
+// ---------- wireframe placeholders (prototype wf(k)): class, icon path, name per kind ----------
+var WF = {
+  bg: ['wf-l wf-bg', 'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 8.5h.01', 'Background'],
+  photo: ['wf-l wf-photo', 'M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM21 16l-5-5-9 9', 'Product'],
+  model: ['wf-l wf-model', 'M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM21 16l-5-5-9 9', 'Model'],
+  logo: ['wf-l wf-logo', 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7.5l1.4 3.1 3.1 1.4-3.1 1.4L12 16.5l-1.4-3.1L7.5 12l3.1-1.4z', 'Logo'],
+  headline: ['wf-l wf-text', 'M4 12h8M4 18V6M12 18V6M17 10l3-2v10', 'Headline'],
+  sub: ['wf-l wf-text wf-sub', 'M4 12h8M4 18V6M12 18V6M21 18h-4c0-4 4-3 4-6 0-1.5-2-2.5-4-1', 'Subheadline'],
+  body: ['wf-l wf-text wf-body', 'M13 4v16M17 4v16M19 4H9.5a4.5 4.5 0 0 0 0 9H13', 'Body text'],
+  claim: ['wf-l wf-text wf-claim', 'M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6zM9 12l2 2 4-4', 'Claim'],
+  price: ['wf-l wf-price', 'M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01', 'Price'],
+  badge: ['wf-l wf-badge', 'M19 5L5 19M6.5 4.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM17.5 15.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4z', 'Badge'],
+  cta: ['wf-l wf-cta', 'M9 9l5 12 1.8-5.2L21 14zM7.2 2.2l.8 2.9M5.1 8l-2.9-.8M14 4.1l-2.1 2.1M4.1 14l2.1-2.1', 'Button'],
+  icons: ['wf-l wf-icons', 'M8 3l4 7H4zM17 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 14h7v7H3zM14 14h7v7h-7z', 'Icons'],
+  foot: ['wf-l wf-foot', 'M12 6v12M17.2 9l-10.4 6M6.8 9l10.4 6', 'Footnote'],
+  shape: ['wf-l wf-shape', '', 'Shape'],
+  panel: ['wf-l wf-panel', '', 'Card']
+};
+var TEXTK = { headline: 1, sub: 1, body: 1, claim: 1, price: 1, badge: 1, cta: 1, foot: 1 };
+function wfOf(k) { return WF[k] || WF.shape; }
+function drawKind(it, row) {
+  if (it.kind !== 'shape') return it.kind;
+  if (it.fit === 'cover' || it.role === 'background') return 'bg';
+  var ar = row && it.box[3] ? (it.box[2] / it.box[3]) : 1;
+  return it.fit === 'extend' || ar > 1.6 || ar < 0.62 ? 'panel' : 'shape';
+}
+function wfIcon(d) { return '<svg class="wf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"></path></svg>'; }
+function wfInner(k) { return k === 'shape' || k === 'panel' ? '' : wfIcon(wfOf(k)[1]) + '<i class="wf-c"></i>'; }
+function wfBlock(k, l, t, w, h) { return '<div class="' + wfOf(k)[0] + '" style="left: ' + l + '%; top: ' + t + '%; width: ' + w + '%; height: ' + h + '%">' + wfInner(k) + '</div>'; }
+// stretched background (Photoshop extends it): diagonal fill and dashed edge in the colour of what it extends
+var HUE = { model: 'var(--h-person)', photo: 'var(--h-img)', bg: 'var(--h-img)' };
 function extRects(row) {
   if (row.fill === false) return [];
   var bg = null; (row.items || []).forEach(function (i) { if (i.role === 'background' && !i.hidden) bg = i; });
   if (!bg) return [];
   var W = row.w, H = row.h, x0 = Math.max(0, bg.box[0]), y0 = Math.max(0, bg.box[1]), x1 = Math.min(W, bg.box[0] + bg.box[2]), y1 = Math.min(H, bg.box[1] + bg.box[3]), out = [];
-  if (x1 <= x0 || y1 <= y0) return [{ x: 0, y: 0, w: 100, h: 100 }];
-  if (y0 > 0) out.push({ x: 0, y: 0, w: 100, h: +pct(y0, H) });
-  if (y1 < H) out.push({ x: 0, y: +pct(y1, H), w: 100, h: +pct(H - y1, H) });
-  if (x0 > 0) out.push({ x: 0, y: +pct(y0, H), w: +pct(x0, W), h: +pct(y1 - y0, H) });
-  if (x1 < W) out.push({ x: +pct(x1, W), y: +pct(y0, H), w: +pct(W - x1, W), h: +pct(y1 - y0, H) });
-  return out;
+  if (x1 <= x0 || y1 <= y0) out.push({ x: 0, y: 0, w: 100, h: 100 });
+  else {
+    if (y0 > 0) out.push({ x: 0, y: 0, w: 100, h: +pct(y0, H) });
+    if (y1 < H) out.push({ x: 0, y: +pct(y1, H), w: 100, h: +pct(H - y1, H) });
+    if (x0 > 0) out.push({ x: 0, y: +pct(y0, H), w: +pct(x0, W), h: +pct(y1 - y0, H) });
+    if (x1 < W) out.push({ x: +pct(x1, W), y: +pct(y0, H), w: +pct(W - x1, W), h: +pct(y1 - y0, H) });
+  }
+  var hue = HUE[bg.kind] || 'var(--h-text)';
+  return out.map(function (e) { e.fill = 'repeating-linear-gradient(135deg, color-mix(in srgb, ' + hue + ' 7%, transparent) 0 6px, color-mix(in srgb, ' + hue + ' 2%, transparent) 6px 12px)'; e.edge = 'color-mix(in srgb, ' + hue + ' 55%, transparent)'; return e; });
 }
+function extHtml(row, edge) { return extRects(row).map(function (e) { return '<div style="position: absolute; left: ' + e.x + '%; top: ' + e.y + '%; width: ' + e.w + '%; height: ' + e.h + '%; background: ' + e.fill + '; border: ' + edge + 'px dashed ' + e.edge + '; box-sizing: border-box"></div>'; }).join(''); }
 function clipBox(b, W, H) { var x0 = Math.max(0, b[0]), y0 = Math.max(0, b[1]), x1 = Math.min(W, b[0] + b[2]), y1 = Math.min(H, b[1] + b[3]); return x1 > x0 && y1 > y0 ? [x0, y0, x1 - x0, y1 - y0] : null; }
 function frameSize(w, h, maxW, maxH) { var sc = Math.min(maxW / w, maxH / h); return { fw: Math.max(6, Math.round(w * sc)), fh: Math.max(5, Math.round(h * sc)) }; }
+// one size drawn as a wireframe; o: { cls, bg, shadow, r, op, empty, edge (ext border px, 0 = no ext) }
 function sketch(row, maxW, maxH, o) {
-  o = o || {}; var f = frameSize(row.w, row.h, maxW, maxH), bar = o.thin ? '1px, transparent 1px 5px' : '1.5px, transparent 1.5px 7px', inner = '';
-  extRects(row).forEach(function (e) { inner += '<div style="position:absolute;left:' + e.x + '%;top:' + e.y + '%;width:' + e.w + '%;height:' + e.h + '%;background:repeating-linear-gradient(135deg, var(--l-photo-bar) 0 ' + bar + ')"></div>'; });
-  (row.items || []).forEach(function (it) {
-    if (it.hidden) return; var b = clipBox(it.box, row.w, row.h); if (!b) return;
-    inner += '<div style="position:absolute;left:' + pct(b[0], row.w) + '%;top:' + pct(b[1], row.h) + '%;width:' + pct(b[2], row.w) + '%;height:' + pct(b[3], row.h) + '%;background:' + (KIND[it.kind] || KIND.other) + ';box-shadow:inset 0 0 0 1px ' + (EDGE[it.kind] || EDGE.other) + ';border-radius:' + (it.kind === 'button' ? 99 : 1) + 'px"></div>';
-  });
-  return '<div class="' + (o.cls || '') + '" style="position:relative;width:' + f.fw + 'px;height:' + f.fh + 'px;border-radius:' + (o.r == null ? 3 : o.r) + 'px;overflow:hidden;background:' + (o.bg || 'var(--l-bg)') + ';box-shadow:' + (o.shadow || '0 0 0 1px var(--line), 0 4px 12px rgba(20,20,19,0.08)') + ';opacity:' + (o.op == null ? 1 : o.op) + '">' + (o.empty ? '' : inner) + '</div>';
+  o = o || {}; var f = frameSize(row.w, row.h, maxW, maxH), inner = '';
+  if (!o.empty) {
+    if (o.edge) inner += extHtml(row, o.edge);
+    (row.items || []).forEach(function (it) {
+      if (it.hidden) return; var b = clipBox(it.box, row.w, row.h); if (!b) return;
+      inner += wfBlock(drawKind(it, row), pct(b[0], row.w), pct(b[1], row.h), pct(b[2], row.w), pct(b[3], row.h));
+    });
+  }
+  return '<div class="' + (o.cls || '') + '" style="position: relative; width: ' + f.fw + 'px; height: ' + f.fh + 'px; border-radius: ' + (o.r == null ? 3 : o.r) + 'px; overflow: hidden; background: ' + (o.bg || 'var(--l-bg)') + '; box-shadow: ' + (o.shadow || 'none') + '; opacity: ' + (o.op == null ? 1 : o.op) + '; flex: none">' + inner + '</div>';
 }
 var I = {
   check: function (s, w) { return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 3) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>'; },
   x: function (s) { return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>'; },
   arrow: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>',
   back: function (s) { return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>'; },
+  chev: function (d, s) { return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"></path></svg>'; },
   file: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--text-3); flex: none"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z"></path><path d="M14 3v5h5"></path></svg>',
   link: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--text-3); flex: none"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"></path><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"></path></svg>',
   warn: function (s) { return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--warn); flex: none"><path d="M12 4l9 16H3l9-16z"></path><path d="M12 10v4M12 17v.5"></path></svg>'; },
   folder: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"></path></svg>',
+  eye: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>',
+  eyeOff: function (s) { return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (s < 14 ? 2 : 1.7) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3 3l18 18"></path><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7c1.8 0 3.3-.5 4.6-1.2"></path></svg>'; },
   spin: function (s) { return '<span class="pa-spin" style="width:' + s + 'px;height:' + s + 'px;border-radius:50%;border:2px solid var(--line-strong);border-top-color:var(--accent);box-sizing:border-box;display:inline-block;flex:none"></span>'; }
 };
 var B2 = 'border: 0; background: var(--btn-2); color: var(--text); font-weight: 500';
 var BTN = 'border: 0; background: var(--btn); color: var(--btn-text); font-weight: 500';
+var H2 = 'margin: 0; font-family: var(--serif); font-size: 21px; font-weight: 500';
 function footer(inner, extra) { return '<footer style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 16px 14px 20px; border-top: 1px solid var(--line)' + (extra || '') + '">' + inner + '</footer>'; }
 function primary(label, a, disabled) { return '<button type="button" data-a="' + a + '"' + (disabled ? ' disabled' : '') + ' style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 18px; border-radius: 10px; ' + BTN + '; font-size: 14px; opacity: ' + (disabled ? 0.35 : 1) + '">' + esc(label) + I.arrow + '</button>'; }
+function okDot() { return '<span style="width: 18px; height: 18px; border-radius: 50%; background: var(--ok-soft); color: var(--ok); display: flex; align-items: center; justify-content: center">' + I.check(11) + '</span>'; }
 
 // ---------- header ----------
 function header() {
@@ -129,9 +357,10 @@ function header() {
       (i > 0 ? '<span aria-hidden="true" style="width: 16px; height: 1px; background: var(--line-strong); margin-right: 2px"></span>' : '') +
       '<span style="width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid ' + (done || cur ? 'var(--accent)' : 'var(--line-strong)') + '; background: ' + (done ? 'var(--accent)' : 'transparent') + '; color: ' + (done ? '#FFFFFF' : cur ? 'var(--accent-text)' : 'var(--text-3)') + '; display: flex; align-items: center; justify-content: center; font-size: 11px; box-sizing: border-box">' + (done ? I.check(11) : (i + 1)) + '</span>' + label + '</li>';
   }).join('');
+  var sub = S.psd && S.master && S.master.name ? S.master.name : 'New job';
   return '<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px 16px 16px 20px; border-bottom: 1px solid var(--line)">' +
-    '<span style="width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--text); display: flex; align-items: center; justify-content: center; flex: none; box-sizing: border-box; margin-right: -4px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="10" height="13" rx="2"></rect><rect x="9" y="3" width="12" height="8" rx="2"></rect></svg></span>' +
-    '<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1"><div style="font-family: var(--sans); font-size: 16px; font-weight: 650; letter-spacing: -0.015em; line-height: 1.2">PSD Adapt</div></div>' +
+    '<div aria-hidden="true" style="width: 34px; height: 34px; border-radius: 10px; background: var(--accent-soft); color: var(--accent-text); display: flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="10" height="13" rx="2"></rect><rect x="9" y="3" width="12" height="8" rx="2"></rect></svg></div>' +
+    '<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1"><div style="font-family: var(--serif); font-size: 19px; font-weight: 500; line-height: 1.15">PSD Adapt</div><div style="font-size: 12.5px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">' + esc(sub) + '</div></div>' +
     '<ol aria-label="Steps" style="list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 8px; font-size: 13px">' + steps + '</ol></header>';
 }
 
@@ -145,12 +374,17 @@ function setup() {
     var up = L.uploading;
     h += '<button type="button" id="dropzone" data-a="pickPsd" style="display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 32px 24px 28px; border-radius: 14px; border: 1.5px dashed var(--line-strong); background: var(--well); color: var(--text); text-align: center; width: 100%">' +
       '<span aria-hidden="true" style="position: relative; width: 84px; height: 64px; display: block"><span style="position: absolute; left: 0; top: 10px; width: 46px; height: 54px; border-radius: 6px; background: var(--panel); border: 1px solid var(--line-strong)"></span><span style="position: absolute; left: 22px; top: 4px; width: 62px; height: 34px; border-radius: 6px; background: var(--panel); border: 1px solid var(--line-strong)"></span><span style="position: absolute; left: 60px; top: 40px; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg></span></span>' +
-      '<span style="display: flex; flex-direction: column; gap: 4px"><span style="font-family: var(--sans); font-size: 18px; font-weight: 500; letter-spacing: -0.01em">' + (up ? 'Copying ' + esc(up) + '…' : 'Drop your layered PSD here') + '</span><span style="font-size: 13px; color: var(--text-2)">PSD or PSB, up to 2 GB. Layers stay editable in every size.</span></span>' +
+      '<span style="display: flex; flex-direction: column; gap: 4px"><span style="font-family: var(--serif); font-size: 20px; font-weight: 500">' + (up ? 'Copying ' + esc(up) + '…' : 'Drop your layered PSD here') + '</span><span style="font-size: 13px; color: var(--text-2)">PSD or PSB, up to 2 GB. Layers stay editable in every size.</span></span>' +
       '<span style="display: flex; align-items: center; height: 36px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--panel); font-size: 13.5px; font-weight: 500; margin-top: 4px">Choose file…</span></button>';
   } else {
     var meta = m && m.reading ? 'Reading layers in Photoshop…' : m && m.error ? m.error : (m ? [m.w && m.h ? m.w + '×' + m.h : '', m.layers ? m.layers + ' layers' : '', m.mb != null ? m.mb + ' MB' : ''].filter(Boolean).join(' · ') : '');
     h += '<div style="display: flex; align-items: center; gap: 14px; padding: 12px; border-radius: 12px; background: var(--well); border: 1px solid var(--line)">' +
-      '<div aria-hidden="true" style="position: relative; width: 48px; height: 48px; border-radius: 4px; overflow: hidden; background: var(--l-bg); flex: none; box-shadow: 0 0 0 1px var(--line)"><div style="position: absolute; left: 0%; top: 0%; width: 100%; height: 58%; background: var(--l-photo)"></div><div style="position: absolute; left: 9%; top: 9%; width: 22%; height: 7%; background: var(--l-logo); border-radius: 1px"></div><div style="position: absolute; left: 9%; top: 65%; width: 70%; height: 11%; background: var(--l-text); border-radius: 1px"></div><div style="position: absolute; left: 9%; top: 79%; width: 48%; height: 6%; background: var(--l-claim); border-radius: 1px"></div><div style="position: absolute; left: 9%; top: 88%; width: 30%; height: 7%; background: var(--l-cta); border-radius: 6px"></div></div>' +
+      '<div aria-hidden="true" style="position: relative; width: 48px; height: 48px; border-radius: 4px; overflow: hidden; background: var(--l-bg); flex: none; box-shadow: 0 0 0 1px var(--line)">' +
+      '<div class="wf-l wf-photo" style="left: 0%; top: 0%; width: 100%; height: 58%"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="9" cy="10" r="2"></circle><path d="M21 17l-5-5-9 8"></path></svg></div>' +
+      '<div class="wf-l wf-logo" style="left: 9%; top: 8%; width: 26%; height: 9%"><b></b><i></i></div>' +
+      '<div class="wf-l wf-text" style="left: 9%; top: 63%; width: 72%; height: 13%"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7V5h14v2M12 5v14M9 19h6"></path></svg></div>' +
+      '<div class="wf-l wf-text wf-claim" style="left: 9%; top: 78%; width: 50%; height: 7%"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7V5h14v2M12 5v14M9 19h6"></path></svg></div>' +
+      '<div class="wf-l wf-cta" style="left: 9%; top: 88%; width: 30%; height: 7%"><i></i></div></div>' +
       '<div style="display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1"><div style="font-size: 14.5px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">' + esc(m ? m.name : '') + '</div><div style="font-size: 12.5px; color: ' + (m && m.error ? 'var(--err)' : 'var(--text-3)') + '; font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 6px">' + (m && m.reading ? I.spin(11) : '') + esc(meta) + '</div></div>' +
       '<button type="button" data-a="removePsd" style="height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font-size: 13px; font-weight: 500; flex: none">Replace</button></div>';
     var mf = (m && m.missingFonts) || [];
@@ -175,9 +409,9 @@ function setup() {
     h += '</ul>';
   } else h += '<div style="padding: 14px; border-radius: 10px; border: 1px dashed var(--line-strong); font-size: 13px; color: var(--text-3); text-align: center">Sizes you add show up here</div>';
   h += '</div>';
-  // references
+  // references: open once a master is in (as in the prototype), or when asked, or when there are some
   var hasRefs = (S.refFiles || []).length || S.refLink;
-  if (!L.refOpen && !hasRefs) {
+  if (!L.refOpen && !hasRefs && !S.psd) {
     h += '<button type="button" aria-expanded="false" data-a="openRef" style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: transparent; color: var(--text); text-align: left; width: 100%"><span style="display: flex; flex-direction: column; gap: 2px; flex: 1"><span style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600">References <span style="font-size: 11.5px; font-weight: 400; color: var(--text-3); padding: 2px 7px; border-radius: 99px; border: 1px solid var(--line)">Optional</span></span><span style="font-size: 13px; color: var(--text-2)">Extra context for better results, like earlier resizes or brand guidelines</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--text-3)"><path d="M6 9l6 6 6-6"></path></svg></button>';
   } else {
     h += '<div style="display: flex; flex-direction: column; gap: 10px"><div style="display: flex; flex-direction: column; gap: 3px"><div style="display: flex; align-items: center; gap: 8px"><h2 style="margin: 0; font-size: 14px; font-weight: 600">References</h2><span style="font-size: 11.5px; color: var(--text-3); padding: 2px 7px; border-radius: 99px; border: 1px solid var(--line)">Optional</span></div><p style="margin: 0; font-size: 13px; color: var(--text-2); line-height: 1.45">Anything that helps Claude match your brand: earlier resizes, brand guidelines or past campaigns.</p></div>';
@@ -188,14 +422,13 @@ function setup() {
     if (L.linkOpen) h += '<div style="display: flex; gap: 8px"><label style="flex: 1; min-width: 0; display: flex; align-items: center; height: 36px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--line-strong); background: var(--panel); box-sizing: border-box"><input id="link" type="url" value="' + esc(L.linkText) + '" placeholder="https://…" style="border: 0; outline: 0; background: transparent; color: var(--text); font-size: 13.5px; width: 100%"></label><button type="button" data-a="saveLink" style="height: 36px; padding: 0 14px; border-radius: 9px; ' + B2 + '; font-size: 13px">Add link</button></div>';
     h += '<div style="display: flex; gap: 8px"><button type="button" data-a="addRefs" style="height: 32px; padding: 0 12px; border-radius: 8px; ' + B2 + '; font-size: 13px">Add files…</button><button type="button" data-a="pasteLink" style="height: 32px; padding: 0 12px; border-radius: 8px; ' + B2 + '; font-size: 13px">Paste a link</button></div></div>';
   }
-  // where to save
+  // where to save (no place for it in the prototype: kept here, in the same style)
   var outShow = (S.dir || '').replace(/^\/Users\/[^/]+/, '~');
-  h += '<div style="display: flex; flex-direction: column; gap: 14px">' +
-    '<div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; font-weight: 600">Save to</span>' +
-    '<div style="display: flex; align-items: center; gap: 8px; min-width: 0; height: 38px; padding: 0 6px 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--well)">' + I.folder + '<span style="flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); font-size: 12px; color: var(--text-2)">' + esc(S.out ? outShow : 'Downloads › PSD Adapt') + '</span>' +
+  h += '<div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; font-weight: 600">Save to</span>' +
+    '<div style="display: flex; align-items: center; gap: 8px; min-width: 0; height: 38px; padding: 0 6px 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--well); color: var(--text-3)">' + I.folder + '<span style="flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); font-size: 12px; color: var(--text-2)">' + esc(S.out ? outShow : 'Downloads › PSD Adapt') + '</span>' +
     (S.out ? '<button type="button" data-a="resetOut" style="height: 28px; padding: 0 8px; border-radius: 7px; border: 0; background: transparent; color: var(--text-3); font-size: 12.5px">Use default</button>' : '') +
     '<button type="button" data-a="pickOut" style="height: 28px; padding: 0 10px; border-radius: 7px; ' + B2 + '; font-size: 12.5px">Change…</button></div>' +
-    '<span style="font-size: 12.5px; color: var(--text-3)">PSDs go into a PSD folder and PNGs into a PNG folder, side by side, with no other subfolders.</span></div></div>';
+    '<span style="font-size: 12.5px; color: var(--text-3)">PSDs go into a PSD folder and PNGs into a PNG folder, side by side, with no other subfolders.</span></div>';
   if (S.error) h += '<div role="alert" style="padding: 10px 12px; border-radius: 10px; background: var(--err-soft); color: var(--err); font-size: 13px">' + esc(S.error) + '</div>';
   h += '</div>';
   var ready = !!S.psd && !!(m && !m.reading && !m.error) && n > 0;
@@ -212,66 +445,101 @@ function planning() {
   sizes.forEach(function (s, i) {
     var r = rowOf(s), z = wh(s), isCur = i === cur;
     var row = r || { w: z.w, h: z.h, items: [] };
-    frames += '<div style="display: flex; flex-direction: column; align-items: center; gap: 8px">' + sketch(row, 150, 96, { thin: true, r: 3, cls: isCur ? 'pa-shim' : '', bg: r ? 'var(--l-bg)' : isCur ? 'var(--well-2)' : 'transparent', shadow: '0 0 0 1px ' + (r ? 'var(--line)' : isCur ? 'var(--accent)' : 'var(--line-strong)'), op: r || isCur ? 1 : 0.6, empty: !r }) + '<span style="font-size: 12px; color: ' + (isCur ? 'var(--text)' : 'var(--text-3)') + '; font-variant-numeric: tabular-nums">' + dims(s) + '</span></div>';
-    var icon = r ? '<span style="width: 18px; height: 18px; border-radius: 50%; background: var(--ok-soft); color: var(--ok); display: flex; align-items: center; justify-content: center">' + I.check(11) + '</span>' : isCur ? '<span style="width: 18px; height: 18px; display: flex; align-items: center; justify-content: center">' + I.spin(14) + '</span>' : '<span style="width: 18px; height: 18px; display: flex; align-items: center; justify-content: center"><span style="width: 12px; height: 12px; border-radius: 50%; border: 1.5px dashed var(--line-strong); box-sizing: border-box"></span></span>';
+    frames += '<div style="display: flex; flex-direction: column; align-items: center; gap: 8px">' + sketch(row, 150, 96, { edge: 1, cls: isCur ? 'pa-shim' : '', bg: r ? 'var(--l-bg)' : isCur ? 'var(--well-2)' : 'transparent', shadow: '0 0 0 1px ' + (r ? 'var(--line)' : isCur ? 'var(--accent)' : 'var(--line-strong)'), op: r || isCur ? 1 : 0.6, empty: !r }) + '<span style="font-size: 12px; color: ' + (isCur ? 'var(--text)' : 'var(--text-3)') + '; font-variant-numeric: tabular-nums">' + dims(s) + '</span></div>';
+    var icon = r ? okDot() : isCur ? '<span style="width: 18px; height: 18px; display: flex; align-items: center; justify-content: center">' + I.spin(14) + '</span>' : '<span style="width: 18px; height: 18px; display: flex; align-items: center; justify-content: center"><span style="width: 12px; height: 12px; border-radius: 50%; border: 1.5px dashed var(--line-strong); box-sizing: border-box"></span></span>';
     rows += '<li style="display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: ' + (r || isCur ? 'var(--text)' : 'var(--text-3)') + '">' + icon + '<span style="flex: 1; font-variant-numeric: tabular-nums">' + dims(s) + '</span><span style="font-size: 12.5px; color: var(--text-3)">' + (r ? 'Planned' : isCur ? 'Sketching…' : 'Waiting') + '</span></li>';
   });
   return '<div style="padding: 20px; display: flex; flex-direction: column; gap: 20px"><div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: 18px; padding: 28px 20px; border-radius: 14px; background: var(--well); min-height: 120px">' + frames + '</div>' +
-    '<div style="display: flex; flex-direction: column; gap: 6px"><h2 style="margin: 0; font-family: var(--sans); font-size: 18px; font-weight: 500; letter-spacing: -0.01em">Claude is planning each size</h2><p style="margin: 0; font-size: 13.5px; color: var(--text-2)">Sketching ' + n + (n === 1 ? ' layout' : ' layouts') + ' from your master file. About a minute.</p></div>' +
+    '<div style="display: flex; flex-direction: column; gap: 6px"><h2 style="' + H2 + '">Claude is planning each size</h2><p style="margin: 0; font-size: 13.5px; color: var(--text-2)">Sketching ' + n + (n === 1 ? ' layout' : ' layouts') + ' from your master file. About a minute.</p></div>' +
     '<div style="height: 4px; border-radius: 2px; background: var(--well-2); overflow: hidden"><div style="height: 100%; width: ' + Math.round(done / Math.max(1, n) * 100) + '%; background: var(--accent); border-radius: 2px; transition: width .5s"></div></div>' +
-    '<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px"><li style="display: flex; align-items: center; gap: 10px; font-size: 13.5px"><span style="width: 18px; height: 18px; border-radius: 50%; background: var(--ok-soft); color: var(--ok); display: flex; align-items: center; justify-content: center">' + I.check(11) + '</span><span style="flex: 1">Read the master\'s layers, fonts and your references</span></li>' + rows + '</ul></div>' +
+    '<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px"><li style="display: flex; align-items: center; gap: 10px; font-size: 13.5px">' + okDot() + '<span style="flex: 1">Read the master\'s layers, fonts and your references</span></li>' + rows + '</ul></div>' +
     footer('<span style="flex: 1; font-size: 12.5px; color: var(--text-3)">You can keep chatting. This keeps going.</span><button type="button" data-a="cancel" style="height: 40px; padding: 0 16px; border-radius: 10px; ' + B2 + '; font-size: 14px">Cancel</button>');
 }
 
 // ---------- review ----------
+var ARROW = 'position: absolute; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); color: var(--text); box-shadow: 0 1px 3px rgba(20,20,19,0.12); display: flex; align-items: center; justify-content: center; padding: 0';
+function carousel(r) {
+  var opts = r.options, n = opts.length, k = r.choice;
+  // the chosen slide is drawn from the row itself (edits land there); the others from their option
+  var slides = (n ? opts : [r]).map(function (o, i) {
+    var items = !n || i === k ? r.items : o.items;
+    return '<div role="group" aria-roledescription="slide" aria-label="' + (n ? (i === 0 ? 'Layout 1, recommended' : 'Layout ' + (i + 1)) : 'Layout') + '" data-a="edit" data-v="' + r.name + '" title="Edit this size" style="flex: 0 0 100%; height: 100%; scroll-snap-align: center; display: flex; align-items: center; justify-content: center; cursor: pointer">' +
+      sketch({ w: r.w, h: r.h, fill: r.fill, items: items }, 220, 126, { edge: 1.5, shadow: '0 0 0 1px var(--line), 0 4px 12px rgba(20,20,19,0.08)' }) + '</div>';
+  }).join('');
+  var h = '<div style="position: relative; height: 176px; background: var(--well); border-bottom: 1px solid var(--line)">' +
+    '<div class="pa-snap"' + (n > 1 ? ' data-n="' + r.name + '"' : '') + ' data-k="' + k + '" role="group" aria-roledescription="carousel" aria-label="Layouts for ' + dims(r.name) + '" style="display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth">' + slides + '</div>';
+  if (n > 1) {
+    if (k > 0) h += '<button type="button" data-a="snapPrev" data-v="' + r.name + '" aria-label="Previous layout" style="' + ARROW + '; left: 8px">' + I.chev('M15 6l-6 6 6 6', 15) + '</button>';
+    if (k < n - 1) h += '<button type="button" data-a="snapNext" data-v="' + r.name + '" aria-label="Next layout" style="' + ARROW + '; right: 8px">' + I.chev('M9 6l6 6-6 6', 15) + '</button>';
+    h += '<div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 8px; display: flex; justify-content: center; gap: 5px; pointer-events: none">' + opts.map(function (o, i) { return '<span style="width: ' + (i === k ? 14 : 5) + 'px; height: 5px; border-radius: 3px; background: ' + (i === k ? 'var(--accent)' : 'var(--line-strong)') + '; transition: width .2s"></span>'; }).join('') + '</div>';
+  }
+  if (n && k === 0) h += '<span class="pa-star" tabindex="0" role="img" aria-label="Recommended layout" data-tip="Recommended layout" style="position: absolute; top: 6px; left: 8px; width: 20px; height: 20px; border-radius: 50%; background: var(--panel); border: 1px solid var(--line); color: var(--accent); display: flex; align-items: center; justify-content: center; box-sizing: border-box"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.5 1.3 6.6L12 17.2l-5.9 3.3 1.3-6.6-4.9-4.5 6.6-.8z"></path></svg></span>';
+  return h + '</div>';
+}
 function review() {
   var n = S.rows.length, ap = S.rows.filter(function (r) { return r.status === 'approved'; }).length, cards = '';
   S.rows.forEach(function (r) {
-    var isAp = r.status === 'approved', warn = r.warn && !isAp;
+    var isAp = r.status === 'approved', hasWarn = !!r.warn && !isAp, open = hasWarn && !!L.warnOpen[r.name], no = r.options.length;
     var badge = isAp ? 'Approved' : r.changing ? 'Updating…' : r.warn ? 'Check this' : r.edited ? 'Edited' : 'To review';
     var bBg = isAp ? 'var(--ok-soft)' : r.warn ? 'var(--warn-soft)' : 'var(--btn-2)', bCol = isAp ? 'var(--ok)' : r.warn ? 'var(--warn)' : 'var(--text-2)';
-    cards += '<article style="display: flex; flex-direction: column; border-radius: 14px; border: 1px solid ' + (isAp ? 'var(--ok)' : 'var(--line)') + '; overflow: hidden; background: var(--panel)"><button type="button" class="thumb" data-a="edit" data-v="' + r.name + '" aria-label="Edit ' + dims(r.name) + '" title="Click to edit" style="height: 176px; width: 100%; border: 0; padding: 0; background: var(--well); display: flex; align-items: center; justify-content: center; border-bottom: 1px solid var(--line); position: relative">' + sketch(r, 220, 140) + '<span class="thumb-hint" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path><path d="M13.5 6.5l4 4"></path></svg>Edit</span></button>' +
-      '<div style="padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1"><div style="display: flex; align-items: center; gap: 8px"><span style="font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums">' + dims(r.name) + '</span><span style="margin-left: auto; font-size: 11.5px; font-weight: 500; padding: 3px 8px; border-radius: 99px; background: ' + bBg + '; color: ' + bCol + '">' + badge + '</span></div>' +
+    var wAria = open ? 'Hide note' : 'Show note about this layout';
+    cards += '<article style="display: flex; flex-direction: column; border-radius: 14px; border: 1px solid ' + (isAp ? 'var(--ok)' : 'var(--line)') + '; overflow: hidden; background: var(--panel)">' + carousel(r) +
+      '<div style="padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1">' +
+      '<div style="display: flex; align-items: center; gap: 8px"><span style="font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums">' + dims(r.name) + '</span>' +
+      (hasWarn ? '<button type="button" data-a="toggleWarn" data-v="' + r.name + '" aria-expanded="' + open + '" aria-label="' + wAria + '" title="' + wAria + '" style="width: 22px; height: 22px; border-radius: 50%; border: 0; padding: 0; background: var(--warn-fill); color: var(--warn-ink); box-shadow: ' + (open ? '0 0 0 3px var(--warn-soft)' : 'none') + '; display: flex; align-items: center; justify-content: center"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 11v6M12 7.5v.5"></path></svg></button>' : '') +
+      '<span style="margin-left: auto; font-size: 11.5px; font-weight: 500; padding: 3px 8px; border-radius: 99px; background: ' + bBg + '; color: ' + bCol + '">' + badge + '</span></div>' +
       '<p style="margin: 0; font-size: 13px; line-height: 1.45; color: var(--text-2)">' + esc(r.note || '') + '</p>' +
-      (warn ? '<p style="margin: 0; display: flex; gap: 6px; align-items: flex-start; font-size: 12.5px; line-height: 1.4; color: var(--warn)">' + I.warn(14).replace('flex: none', 'flex: none; margin-top: 1px') + esc(r.warn) + '</p>' : '') +
+      (open ? '<p style="margin: 0; display: flex; gap: 6px; align-items: flex-start; padding: 8px 10px; border-radius: 8px; background: var(--warn-soft); font-size: 12.5px; line-height: 1.4; color: var(--warn)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><path d="M12 4l9 16H3l9-16z"></path><path d="M12 10v4M12 17v.5"></path></svg>' + esc(r.warn) + '</p>' : '') +
       '<div style="display: flex; gap: 8px; margin-top: auto; padding-top: 4px"><button type="button" data-a="edit" data-v="' + r.name + '" style="display: flex; align-items: center; justify-content: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 9px; ' + B2 + '; font-size: 13px; flex: 1"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path><path d="M13.5 6.5l4 4"></path></svg>Edit</button>' +
       '<button type="button" data-a="approve" data-v="' + r.name + '" aria-pressed="' + isAp + '" style="display: flex; align-items: center; justify-content: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 9px; border: 1px solid ' + (isAp ? 'transparent' : 'var(--line-strong)') + '; background: ' + (isAp ? 'var(--ok-soft)' : 'var(--panel)') + '; color: ' + (isAp ? 'var(--ok)' : 'var(--text)') + '; font-size: 13px; font-weight: 500; flex: 1">' + I.check(14, 2.4) + (isAp ? 'Approved' : 'Approve') + '</button></div></div></article>';
   });
-  return '<div style="padding: 20px; display: flex; flex-direction: column; gap: 16px"><div style="display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-family: var(--sans); font-size: 18px; font-weight: 500; letter-spacing: -0.01em">Review the plans</h2><p style="margin: 0; font-size: 13.5px; color: var(--text-2); font-variant-numeric: tabular-nums">' + ap + ' of ' + n + ' approved · click Edit to adjust any size</p></div>' +
+  return '<div style="padding: 20px; display: flex; flex-direction: column; gap: 16px"><div style="display: flex; flex-direction: column; gap: 4px"><h2 style="' + H2 + '">Review the plans</h2><p style="margin: 0; font-size: 13.5px; color: var(--text-2); font-variant-numeric: tabular-nums">' + ap + ' of ' + n + ' approved</p></div>' +
     '<div style="height: 4px; border-radius: 2px; background: var(--well-2); overflow: hidden"><div style="height: 100%; width: ' + Math.round(ap / Math.max(1, n) * 100) + '%; background: var(--ok); border-radius: 2px; transition: width .3s"></div></div>' +
     '<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 12px">' + cards + '</div></div>' +
     footer('<button type="button" data-a="toSetup" style="display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px 0 8px; border-radius: 10px; border: 0; background: transparent; color: var(--text-2); font-size: 14px">' + I.back(16) + 'Sizes</button><span style="flex: 1"></span><button type="button" data-a="approveAll" style="height: 40px; padding: 0 14px; border-radius: 10px; ' + B2 + '; font-size: 14px">Approve all</button>' + primary('Build ' + n + (n === 1 ? ' size' : ' sizes'), 'build', ap < n || !n));
 }
 
 // ---------- edit one size ----------
+var HANDLES = [['nw', 'left: -4px; top: -4px; cursor: nwse-resize'], ['ne', 'right: -4px; top: -4px; cursor: nesw-resize'], ['sw', 'left: -4px; bottom: -4px; cursor: nesw-resize'], ['se', 'right: -4px; bottom: -4px; cursor: nwse-resize']];
+function layerName(it) { return it.label || wfOf(it.kind)[2]; }
+function layerCard(sel) {
+  var li = S.layerInfo[String(sel.ids[0])] || null, k = sel.kind, isText = !!TEXTK[k], g = wfOf(k);
+  var title = isText && li && li.text ? '“' + li.text + '”' : (li && li.name) || layerName(sel);
+  var round = isText || k === 'badge' || k === 'shape' || k === 'icons', pic;
+  if (li && li.thumb) pic = '<img src="' + fileUrl(li.thumb) + '" alt="" style="width: 100%; height: 100%; object-fit: ' + (k === 'logo' ? 'contain; padding: 6px; box-sizing: border-box' : 'cover') + '; display: block">';
+  else pic = '<div class="' + (isText ? 'wf-l wf-tt' : g[0]) + '" style="left: ' + (round ? 14 : 10) + '%; top: ' + (round ? 14 : 30) + '%; width: ' + (round ? 72 : 80) + '%; height: ' + (round ? 72 : 40) + '%">' + (isText ? wfIcon('M2.5 6h11M8 6v13M14.5 11h7M18 11v8') : k === 'shape' ? '' : wfIcon(g[1])) + '</div>';
+  var nm = layerName(sel), eyeAria = (sel.hidden ? 'Show ' : 'Hide ') + nm, delAria = 'Delete ' + nm + ' from this size';
+  return '<div aria-live="polite" data-keep-sel="1" style="align-self: stretch; display: flex; align-items: center; gap: 16px; padding: 12px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(20,20,19,0.06)">' +
+    '<div aria-hidden="true" style="position: relative; width: 52px; height: 52px; border-radius: 8px; background: var(--l-bg); flex: none; overflow: hidden">' + pic + '</div>' +
+    '<div style="display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1"><span style="font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">' + esc(title) + '</span><span style="font-size: 12.5px; color: var(--text-3); font-variant-numeric: tabular-nums">' + Math.round(sel.box[2]) + '×' + Math.round(sel.box[3]) + (sel.hidden ? ' · Hidden' : '') + '</span></div>' +
+    '<div role="toolbar" aria-label="Layer actions" style="display: flex; align-items: center; gap: 2px; flex: none">' +
+    '<button type="button" data-a="toggleHide" aria-label="' + esc(eyeAria) + '" title="' + esc(eyeAria) + '" style="width: 34px; height: 34px; border-radius: 8px; border: 0; background: transparent; color: var(--text-2); display: flex; align-items: center; justify-content: center; padding: 0">' + (sel.hidden ? I.eyeOff(17) : I.eye) + '</button>' +
+    '<button type="button" data-a="deleteLayer" aria-label="' + esc(delAria) + '" title="' + esc(delAria) + '" style="width: 34px; height: 34px; border-radius: 8px; border: 0; background: transparent; color: var(--err); display: flex; align-items: center; justify-content: center; padding: 0"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6"></path><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"></path></svg></button></div></div>';
+}
+// a layer that fills (almost) the whole size: background, texture, overlay
+function backdrop(it, r) { return it.role === 'background' || it.fit === 'cover' || it.kind === 'bg' || (it.box[2] * it.box[3] >= 0.9 * r.w * r.h); }
 function editView() {
   var r = rowOf(L.edit); if (!r) { L.edit = null; return review(); }
   var items = L.items, sel = null; items.forEach(function (i) { if (i.key === L.sel) sel = i; });
-  var maxW = Math.min(600, (root.clientWidth || 680) - 120);
-  var esc2 = Math.min(maxW / r.w, 300 / r.h), fw = Math.round(r.w * esc2), fh = Math.round(r.h * esc2);
-  var ext = extRects({ w: r.w, h: r.h, fill: r.fill, items: items }), exts = '', lay = '';
-  ext.forEach(function (e) { exts += '<div style="position: absolute; left: ' + e.x + '%; top: ' + e.y + '%; width: ' + e.w + '%; height: ' + e.h + '%; background: repeating-linear-gradient(135deg, var(--l-photo-bar) 0 1.5px, transparent 1.5px 8px)"></div>'; });
+  var maxW = Math.min(480, (root.clientWidth || 680) - 200);
+  var sc = Math.min(maxW / r.w, 240 / r.h), fw = Math.round(r.w * sc), fh = Math.round(r.h * sc), lay = '';
   items.forEach(function (it) {
-    var isSel = it.key === L.sel, nm = it.label || KNAME[it.kind] || 'Layer', b = it.box;
-    var bg = it.hidden ? 'transparent' : (KIND[it.kind] || KIND.other), col = it.hidden ? 'var(--text-3)' : it.kind === 'logo' ? 'var(--panel)' : it.kind === 'button' ? '#FFFFFF' : '#1F1E1D';
-    lay += '<div class="ed-l" data-k="' + esc(it.key) + '" style="position: absolute; left: ' + pct(b[0], r.w) + '%; top: ' + pct(b[1], r.h) + '%; width: ' + pct(b[2], r.w) + '%; height: ' + pct(b[3], r.h) + '%; z-index: ' + (isSel ? 3 : it.role === 'background' ? 0 : 1) + '">' +
-      '<div aria-label="' + esc(nm) + (it.hidden ? ', hidden' : '') + '" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; background-color: ' + bg + '; background-image: ' + (it.hidden ? 'repeating-linear-gradient(135deg, var(--line-strong) 0 1px, transparent 1px 6px)' : 'none') + '; border: ' + (it.hidden ? '1.5px dashed var(--text-3)' : '0') + '; border-radius: ' + (it.kind === 'button' ? 99 : 2) + 'px; padding: 0 4px; box-shadow: ' + (isSel ? '0 0 0 2px var(--accent)' : it.hidden ? 'none' : 'inset 0 0 0 1.5px ' + (EDGE[it.kind] || EDGE.other)) + '; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 4px; color: ' + col + '; font-size: 11px; font-weight: 500; overflow: hidden"><span style="overflow: hidden; white-space: nowrap; text-overflow: ellipsis">' + esc(it.hidden ? nm + ' · hidden' : nm) + '</span></div>' +
-      (isSel ? '<span class="ed-h" data-c="nw" style="left: -4px; top: -4px; cursor: nwse-resize"></span><span class="ed-h" data-c="ne" style="right: -4px; top: -4px; cursor: nesw-resize"></span><span class="ed-h" data-c="sw" style="left: -4px; bottom: -4px; cursor: nesw-resize"></span><span class="ed-h" data-c="se" style="right: -4px; bottom: -4px; cursor: nwse-resize"></span>' : '') + '</div>';
+    var isSel = it.key === L.sel, nm = layerName(it), b = it.box;
+    lay += '<div class="ed-l" data-k="' + esc(it.key) + '" style="position: absolute; left: ' + pct(b[0], r.w) + '%; top: ' + pct(b[1], r.h) + '%; width: ' + pct(b[2], r.w) + '%; height: ' + pct(b[3], r.h) + '%; z-index: ' + (backdrop(it, r) ? 0 : isSel ? 3 : 1) + '">' +
+      '<span aria-hidden="true" style="position: absolute; inset: -2px; border-radius: 5px; box-shadow: ' + (isSel ? '0 0 0 2px var(--accent)' : 'none') + '; pointer-events: none; z-index: 1"></span>' +
+      '<button type="button" class="' + (it.hidden ? 'wf-l wf-hid' : wfOf(drawKind(it, r))[0]) + '" aria-label="' + esc(nm) + (it.hidden ? ', hidden' : '') + '" aria-pressed="' + isSel + '" style="left: 0; top: 0; width: 100%; height: 100%">' + (it.hidden ? I.eyeOff(12) : wfInner(drawKind(it, r))) + '</button>' +
+      (isSel ? HANDLES.map(function (c) { return '<span class="ed-h" data-c="' + c[0] + '" aria-hidden="true" style="' + c[1] + '"></span>'; }).join('') : '') + '</div>';
   });
-  var tool = sel ? '<div role="toolbar" aria-label="Selected layer" style="display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(20,20,19,0.06); white-space: nowrap">' +
-    '<button type="button" data-a="toggleTools" aria-expanded="' + L.toolOpen + '" style="display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 8px; border-radius: 7px; border: 0; background: transparent; color: var(--text); font-size: 13px; font-weight: 500"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: ' + (KIND[sel.kind] || KIND.other) + '; flex: none"></span>' + esc(sel.label || KNAME[sel.kind]) + (sel.hidden ? '<span style="font-size: 12px; font-weight: 400; color: var(--text-3)">Hidden</span>' : '') + '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--text-3); transform: ' + (L.toolOpen ? 'rotate(180deg)' : 'none') + '; transition: transform .15s"><path d="M9 6l6 6-6 6"></path></svg></button>' +
-    (L.toolOpen ? '<span aria-hidden="true" style="width: 1px; height: 18px; background: var(--line); margin: 0 4px"></span><button type="button" data-a="toggleHide" style="display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 7px; border: 0; background: transparent; color: var(--text); font-size: 13px">' + (sel.hidden ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>Show' : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"></path><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7c1.8 0 3.3-.5 4.6-1.2"></path></svg>Hide') + '</button>' +
-      '<button type="button" data-a="deleteLayer" style="display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 7px; border: 0; background: transparent; color: var(--err); font-size: 13px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6"></path><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"></path></svg>Delete</button>' : '') + '</div>'
-    : '<span style="font-size: 12.5px; color: var(--text-3)">Select a layer to hide or delete it</span>';
   var working = r.changing, doneMsg = L.askSent && !r.changing;
   return '<div style="padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 16px"><div style="display: flex; flex-direction: column; gap: 8px"><button type="button" data-a="cancelEdit" style="align-self: flex-start; display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 8px 0 4px; margin-left: -4px; border-radius: 8px; border: 0; background: transparent; color: var(--text-2); font-size: 13px">' + I.back(15) + 'All sizes</button>' +
-    '<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px"><h2 style="margin: 0; font-family: var(--sans); font-size: 18px; font-weight: 500; letter-spacing: -0.01em; font-variant-numeric: tabular-nums">Edit ' + dims(r.name) + '</h2><span style="font-size: 13px; color: var(--text-3)">Click a layer to select it. Drag to move it, drag a corner to resize.</span></div></div>' +
-    '<div style="border-radius: 14px; background-color: var(--well); background-image: radial-gradient(var(--line-strong) 1px, transparent 1px); background-size: 16px 16px; padding: 12px 20px 20px; display: flex; flex-direction: column; align-items: center; gap: 14px; border: 1px solid var(--line)"><div style="align-self: stretch; display: flex; align-items: center; min-height: 38px">' + tool + '</div>' +
-    '<div id="canvas" style="position: relative; overflow: hidden; width: ' + fw + 'px; height: ' + fh + 'px; background: var(--l-bg); box-shadow: 0 0 0 1px var(--line-strong), 0 8px 24px rgba(20,20,19,0.10)">' + exts + lay + '</div>' +
-    (L.lastDel ? '<div role="status" style="display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--text-2)">' + esc(L.lastDel.label || KNAME[L.lastDel.kind]) + ' removed from this size.<button type="button" data-a="undoDelete" style="border: 0; background: transparent; padding: 0; color: var(--accent-text); font-size: 12.5px; font-weight: 500">Undo</button></div>' : '') + '</div>' +
+    '<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px"><h2 style="' + H2 + '; font-variant-numeric: tabular-nums">Edit ' + dims(r.name) + '</h2><span style="font-size: 13px; color: var(--text-3)">Click a layer to select it. Drag to move it, drag a corner to resize.</span></div></div>' +
+    '<div id="edArea" style="border-radius: 14px; background-color: var(--well); background-image: radial-gradient(var(--line-strong) 1px, transparent 1px); background-size: 16px 16px; padding: 36px 40px 24px; display: flex; flex-direction: column; align-items: center; gap: 16px; border: 1px solid var(--line)">' +
+    '<div id="canvas" style="position: relative; overflow: hidden; width: ' + fw + 'px; height: ' + fh + 'px; background: var(--l-bg); box-shadow: 0 0 0 1px var(--line-strong), 0 8px 24px rgba(20,20,19,0.10)">' + extHtml({ w: r.w, h: r.h, fill: r.fill, items: items }, 1.5) + lay + '</div>' +
+    (sel ? layerCard(sel) : '') +
+    (L.lastDel ? '<div role="status" style="display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--text-2)">' + esc(layerName(L.lastDel)) + ' removed from this size.<button type="button" data-a="undoDelete" style="border: 0; background: transparent; padding: 0; color: var(--accent-text); font-size: 12.5px; font-weight: 500">Undo</button></div>' : '') + '</div>' +
     '<div style="display: flex; flex-direction: column; gap: 8px"><label for="ask" style="font-size: 13px; font-weight: 600">Or tell Claude what to change</label><div style="display: flex; flex-direction: column; gap: 6px; padding: 12px 10px 10px 14px; border-radius: 14px; border: 1px solid var(--line-strong); background: var(--panel)"><textarea id="ask" rows="3" placeholder="For example: bring the claim back, a little smaller than the headline" style="border: 0; outline: 0; resize: none; background: transparent; color: var(--text); font-size: 14px; line-height: 1.5; padding: 0; width: 100%">' + esc(L.askText) + '</textarea>' +
     '<div style="display: flex; align-items: center; gap: 8px; min-height: 32px"><div style="flex: 1; display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-2)">' + (working ? I.spin(12) + 'Claude is updating this size…' : doneMsg ? '<span style="display: flex; align-items: center; gap: 6px; color: var(--ok)">' + I.check(13, 2.6) + 'Updated. Have a look, then save.</span>' : '') + '</div>' +
-    '<button type="button" data-a="sendAsk" aria-label="Send to Claude"' + (L.askText.trim() && !working ? '' : ' disabled') + ' style="width: 32px; height: 32px; border-radius: 9px; border: 0; background: var(--accent); color: #FFFFFF; display: flex; align-items: center; justify-content: center; flex: none; opacity: ' + (L.askText.trim() && !working ? 1 : 0.35) + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"></path></svg></button></div></div></div></div>' +
+    '<button type="button" data-a="sendAsk" aria-label="Send to Claude"' + (L.askText.trim() && !working ? '' : ' disabled') + ' style="width: 32px; height: 32px; border-radius: 9px; border: 0; background: var(--accent); color: #FFFFFF; display: flex; align-items: center; justify-content: center; flex: none; opacity: ' + (L.askText.trim() && !working ? 1 : 0.4) + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"></path></svg></button></div></div></div></div>' +
     footer('<span style="flex: 1; font-size: 12.5px; color: var(--text-3); font-variant-numeric: tabular-nums">Changes apply to ' + dims(r.name) + ' only</span><button type="button" data-a="cancelEdit" style="height: 40px; padding: 0 14px; border-radius: 10px; border: 0; background: transparent; color: var(--text-2); font-size: 14px; font-weight: 500">Cancel</button><button type="button" data-a="saveEdit" style="height: 40px; padding: 0 18px; border-radius: 10px; ' + BTN + '; font-size: 14px">Save and approve</button>');
 }
 
@@ -283,14 +551,13 @@ function building() {
   if (checking) S.rows.filter(function (r) { return r.status === 'built' && !r.reviewed; }).slice(0, 5).forEach(function (r) { now[r.name] = 1; });
   S.rows.forEach(function (r, i) {
     var cur = r.status === 'building', ok = r.status === 'built', bad = r.status === 'failed' || r.status === 'stopped', rv = checking && ok && r.reviewed, inRv = checking && ok && now[r.name];
-    segs += '<div style="flex: 1; height: 6px; border-radius: 3px; background: var(--well-2); overflow: hidden"><div class="' + (cur || inRv ? 'pa-shim' : '') + '" style="height: 100%; width: ' + (checking ? (rv || inRv || bad ? 100 : 0) : (ok || bad || cur ? 100 : 0)) + '%; background-color: ' + ((ok && !checking) || rv ? 'var(--ok)' : bad ? 'var(--err)' : cur ? 'transparent' : 'transparent') + '"></div></div>';
-    var f = frameSize(r.w, r.h, 30, 30);
-    list += '<li style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-top: ' + (i ? '1px solid var(--line)' : '0') + '; background: ' + (cur || inRv ? 'var(--accent-soft)' : 'transparent') + '"><div style="width: 44px; height: 44px; border-radius: 8px; background: var(--well); display: flex; align-items: center; justify-content: center; flex: none">' + sketch(r, 30, 30, { r: 1, shadow: 'none', op: ok || cur ? 1 : 0.6 }) + '</div>' +
+    segs += '<div style="flex: 1; height: 6px; border-radius: 3px; background: var(--well-2); overflow: hidden"><div class="' + (cur || inRv ? 'pa-shim' : '') + '" style="height: 100%; width: ' + (checking ? (rv || inRv || bad ? 100 : 0) : (ok || bad || cur ? 100 : 0)) + '%; background-color: ' + ((ok && !checking) || rv ? 'var(--ok)' : bad ? 'var(--err)' : 'transparent') + '"></div></div>';
+    list += '<li style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-top: ' + (i ? '1px solid var(--line)' : '0') + '; background: ' + (cur || inRv ? 'var(--accent-soft)' : 'transparent') + '"><div style="width: 44px; height: 44px; border-radius: 8px; background: var(--well); display: flex; align-items: center; justify-content: center; flex: none">' + sketch(r, 36, 36, { r: 1, op: ok || cur ? 1 : 0.45 }) + '</div>' +
       '<div style="display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0"><span style="font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums">' + dims(r.name) + '</span><span style="font-size: 12.5px; color: ' + (bad ? 'var(--err)' : 'var(--text-3)') + '">' + (ok ? (checking ? (rv ? 'Saved' : inRv ? 'Claude is checking this size…' : 'Waiting to be checked') : 'Saved') : cur ? 'Building…' : bad ? esc(r.error || 'Stopped before it finished') : 'In the queue') + '</span></div>' +
-      (rv ? '<span style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ok)">' + I.check(14, 2.6) + 'Checked</span>' : inRv ? '<span style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--accent-text)">' + I.spin(14) + 'In review</span>' : ok && checking ? '<span style="font-size: 12.5px; color: var(--text-3)">Waiting</span>' : ok ? '<span style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ok)">' + I.check(14, 2.6) + 'Built</span>' : cur ? I.spin(16) : bad ? '<span style="font-size: 12.5px; font-weight: 500; color: var(--err)">' + (r.status === 'failed' ? 'Failed' : 'Stopped') + '</span>' : '<span style="font-size: 12.5px; color: var(--text-3)">Waiting</span>') + '</li>';
+      (rv ? '<span style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ok)">' + I.check(14, 2.6) + 'Checked</span>' : inRv ? '<span style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--accent-text)">' + I.spin(14) + 'In review</span>' : ok && checking ? '<span style="font-size: 12.5px; color: var(--text-3)">Waiting</span>' : ok ? '<span style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ok)">' + I.check(14, 2.6) + 'Built</span>' : cur ? '<span role="img" aria-label="Building" style="display: flex">' + I.spin(16) + '</span>' : bad ? '<span style="font-size: 12.5px; font-weight: 500; color: var(--err)">' + (r.status === 'failed' ? 'Failed' : 'Stopped') + '</span>' : '<span style="font-size: 12.5px; color: var(--text-3)">Waiting</span>') + '</li>';
   });
   var head = isErr ? '<div role="alert" style="display: flex; gap: 12px; padding: 14px; border-radius: 12px; background: var(--err-soft)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--err); flex: none; margin-top: 1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5v5.5M12 16.5v.5"></path></svg><div style="display: flex; flex-direction: column; gap: 6px"><div style="font-size: 15px; font-weight: 600">' + (built ? 'Photoshop closed during the build' : 'Photoshop is not open') + '</div><div style="font-size: 13.5px; line-height: 1.5; color: var(--text-2)">' + (built ? built + ' of ' + n + ' sizes were saved. ' : '') + 'Open Photoshop and try again.' + (built ? " Sizes already saved won't be built twice." : '') + '</div></div></div>'
-    : '<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px"><div style="display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 220px"><h2 style="margin: 0; font-family: var(--sans); font-size: 18px; font-weight: 500; letter-spacing: -0.01em">' + (checking ? 'Checking each size' : 'Building in Photoshop') + '</h2><p style="margin: 0; font-size: 13.5px; color: var(--text-2); font-variant-numeric: tabular-nums">' + (checking ? 'Checked ' + checked + ' of ' + built + ' · Claude fixes what is off' : built + ' of ' + n + ' done') + '</p></div>' +
+    : '<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px"><div style="display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 220px"><h2 style="' + H2 + '">' + (checking ? 'Checking each size' : 'Building in Photoshop') + '</h2><p style="margin: 0; font-size: 13.5px; color: var(--text-2); font-variant-numeric: tabular-nums">' + (checking ? 'Checked ' + checked + ' of ' + built + ' · Claude fixes what is off' : built + ' of ' + n + ' done') + '</p></div>' +
       '<span style="display: flex; align-items: center; gap: 7px; height: 28px; padding: 0 10px; border-radius: 99px; background: var(--ok-soft); color: var(--ok); font-size: 12.5px; font-weight: 500"><span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 50%; background: var(--ok)"></span>Photoshop connected</span></div>';
   return '<div style="padding: 20px; display: flex; flex-direction: column; gap: 18px">' + head + '<div style="display: flex; gap: 4px">' + segs + '</div><ul style="list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 12px; ' + (S.rows.length > 10 ? 'max-height: 320px; overflow-y: auto' : 'overflow: hidden') + '">' + list + '</ul>' +
     (!isErr ? '<p style="margin: 0; display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--text-2)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="color: var(--text-3); flex: none"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8v.5"></path></svg>Keep Photoshop open. You can use other apps meanwhile.</p>' : '') + '</div>' +
@@ -300,34 +567,54 @@ function building() {
 }
 
 // ---------- time and cost ----------
-function fmtMs(ms) { var s = Math.round((ms || 0) / 1000); if (s < 60) return s + 's'; var m = Math.floor(s / 60); return m + 'm ' + (s % 60 < 10 ? '0' : '') + (s % 60) + 's'; }
+function fmtMs(ms) { var s = Math.round((ms || 0) / 1000); if (s < 60) return s + 's'; var m = Math.floor(s / 60); return m + 'm ' + (s % 60) + 's'; }
 function fmtUsd(v) { v = v || 0; return v < 0.01 && v > 0 ? '<$0.01' : '$' + v.toFixed(2); }
-// full-size preview of a built size, inside the panel
 // many sizes: one grid that scrolls inside the window, with a search by dimensions
 function grouped() { return S.rows.length > 6; }
 function qn(x) { return String(x || '').toLowerCase().replace(/\s+/g, '').replace(/[×*]/g, 'x'); }
 function inTab(r) { return !grouped() || !L.q || qn(r.name).indexOf(qn(L.q)) >= 0; }
 function shown() { return S.stage === 'done' ? S.rows.filter(function (r) { return r.status === 'built' && r.png && inTab(r); }) : []; }
+// full-size preview of a built size, inside the panel
 function lightbox() {
   var list = shown(), i = list.map(function (r) { return r.name; }).indexOf(L.preview); if (i < 0) return '';
-  var r = list[i], nb = function (dir, d, label) { return list.length > 1 ? '<button type="button" data-a="previewStep" data-v="' + dir + '" aria-label="' + label + '" style="position: absolute; top: 50%; ' + (dir < 0 ? 'left' : 'right') + ': 12px; transform: translateY(-50%); width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255,255,255,.12); color: #fff; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"></path></svg></button>' : ''; };
+  var r = list[i], nb = function (dir, d, label) { return list.length > 1 ? '<button type="button" data-a="previewStep" data-v="' + dir + '" aria-label="' + label + '" style="position: absolute; top: 50%; ' + (dir < 0 ? 'left' : 'right') + ': 12px; transform: translateY(-50%); width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255,255,255,.12); color: #fff; display: flex; align-items: center; justify-content: center">' + I.chev(d, 18) + '</button>' : ''; };
   return '<div role="dialog" aria-modal="true" aria-label="Preview ' + dims(r.name) + '" data-a="previewClose" style="position: fixed; inset: 0; z-index: 50; background: rgba(20,20,19,.86); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 76px 72px 28px; box-sizing: border-box">' +
     '<div style="position: absolute; top: 0; left: 0; right: 0; height: 60px; display: flex; align-items: center; gap: 12px; padding: 0 16px 0 24px; color: #fff; font-family: var(--sans)"><span style="flex: 1; display: flex; align-items: center; gap: 12px"><span style="font-size: 16px; font-weight: 600; letter-spacing: .01em; font-variant-numeric: tabular-nums">' + dims(r.name) + '</span>' + (list.length > 1 ? '<span style="height: 24px; padding: 0 10px; border-radius: 99px; background: rgba(255,255,255,.12); color: rgba(255,255,255,.78); font-size: 12.5px; font-weight: 500; display: inline-flex; align-items: center; font-variant-numeric: tabular-nums">' + (i + 1) + ' of ' + list.length + '</span>' : '') + '</span>' +
     '<button type="button" data-a="previewClose" aria-label="Close" style="width: 36px; height: 36px; border-radius: 10px; border: 0; background: rgba(255,255,255,.12); color: #fff; display: flex; align-items: center; justify-content: center">' + I.x(16) + '</button></div>' +
-    '<img alt="' + dims(r.name) + '" src="' + S.filesBase + encodeURIComponent(r.png) + '&v=' + encodeURIComponent(String(ver)) + '" style="max-width: 100%; max-height: 100%; object-fit: contain; display: block; border-radius: 4px; box-shadow: 0 10px 40px rgba(0,0,0,.45); cursor: default">' +
+    '<img alt="' + dims(r.name) + '" src="' + fileUrl(r.png) + '" style="max-width: 100%; max-height: 100%; object-fit: contain; display: block; border-radius: 4px; box-shadow: 0 10px 40px rgba(0,0,0,.45); cursor: default">' +
     nb(-1, 'M15 6l-6 6 6 6', 'Previous size') + nb(1, 'M9 6l6 6-6 6', 'Next size') + '</div>';
 }
 function brandLine() {
   var sv = S.brandSaved || []; if (!S.brand || !sv.length) return '';
-  return '<div style="margin-top: 22px">' + note('brand', 'var(--text-3)', sv.length + (sv.length === 1 ? ' brand note' : ' brand notes') + ' saved for ' + esc(S.brand),
+  return note('brand', 'var(--text-3)', sv.length + (sv.length === 1 ? ' brand note' : ' brand notes') + ' saved for ' + esc(S.brand),
     '<ul style="margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 4px">' + sv.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
-    (S.brandPath ? '<button type="button" data-a="openFile" data-v="' + esc(S.brandPath) + '" style="align-self: flex-start; border: 0; background: transparent; padding: 0; color: var(--accent-text); font-size: 12px; font-weight: 500">Open all notes for ' + esc(S.brand) + '</button>' : '')) + '</div>';
+    (S.brandPath ? '<button type="button" data-a="openFile" data-v="' + esc(S.brandPath) + '" style="align-self: flex-start; border: 0; background: transparent; padding: 0; color: var(--accent-text); font-size: 12px; font-weight: 500">Open all notes for ' + esc(S.brand) + '</button>' : ''));
 }
+// prototype's cost line + breakdown: per size, time split into Claude (plan + review) and Photoshop (build), and Claude cost
 function costLine() {
   var mt = S.metrics; if (!mt || !mt.rows) return '';
-  var ms = mt.otherMs || 0, usd = mt.otherUsd || 0;
-  S.rows.forEach(function (r) { var m = mt.rows[r.name] || {}; ms += (m.planMs || 0) + (m.buildMs || 0) + (m.reviewMs || 0); usd += (m.planUsd || 0) + (m.reviewUsd || 0); });
-  return '<p title="Total time for this job, and Claude Code usage cost (Adobe Generative Fill credits not included)" style="margin: 22px 0 0; display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-3); font-variant-numeric: tabular-nums"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2M10 3h4"></path></svg>' + fmtMs(ms) + (mt.costKnown ? ' · ' + fmtUsd(usd) : '') + '</p>';
+  var known = !!mt.costKnown, totT = num(mt.otherMs), totC = num(mt.otherUsd), rows = [];
+  S.rows.forEach(function (r) {
+    var m = mt.rows[r.name] || {}, ps = num(m.buildMs), t = num(m.planMs) + ps + num(m.reviewMs), c = num(m.planUsd) + num(m.reviewUsd);
+    totT += t; totC += c; rows.push({ dims: dims(r.name), t: t, ps: ps, c: c, failed: r.status !== 'built' || !r.png });
+  });
+  if (num(mt.otherMs) > 0) rows.push({ dims: 'Other', t: num(mt.otherMs), ps: 0, c: num(mt.otherUsd) });
+  var line = fmtMs(totT) + (known ? ' · ' + fmtUsd(totC) : ''), maxT = Math.max.apply(null, [1].concat(rows.map(function (x) { return x.t; })));
+  var title = 'Total time for this job' + (known ? ', and Claude Code usage cost (Adobe Generative Fill credits not included)' : '') + '\n' + rows.map(function (x) { return x.dims + ': ' + fmtMs(x.t) + (known ? ', ' + fmtUsd(x.c) : ''); }).join('\n');
+  var h = '<div style="display: flex; flex-direction: column; gap: 10px; margin-top: 6px"><div style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-3); font-variant-numeric: tabular-nums"><p title="' + esc(title) + '" style="margin: 0; display: flex; align-items: center; gap: 6px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2M9 2h6"></path></svg>' + line + '</p>' +
+    (rows.length ? '<button type="button" data-a="toggleCost" aria-expanded="' + L.costOpen + '" style="display: flex; align-items: center; gap: 3px; height: 24px; padding: 0 6px; border-radius: 6px; border: 0; background: transparent; color: var(--text-3); font-size: 12.5px">' + (L.costOpen ? 'Hide breakdown' : 'Breakdown') + '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: ' + (L.costOpen ? 'rotate(180deg)' : 'none') + '; transition: transform .15s"><path d="M6 9l6 6 6-6"></path></svg></button>' : '') + '</div>';
+  if (L.costOpen && rows.length) {
+    h += '<div style="display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 12px; background: var(--well); font-size: 12px; color: var(--text-2); font-variant-numeric: tabular-nums">' +
+      '<div aria-hidden="true" style="display: flex; gap: 14px; color: var(--text-3)"><span style="display: flex; align-items: center; gap: 5px"><span style="width: 8px; height: 8px; border-radius: 2px; background: var(--accent)"></span>Claude</span><span style="display: flex; align-items: center; gap: 5px"><span style="width: 8px; height: 8px; border-radius: 2px; background: var(--line-strong)"></span>Photoshop</span></div>' +
+      '<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px">' + rows.map(function (x) {
+        var barW = Math.max(6, Math.round(x.t / maxT * 100)), claudeW = x.t ? Math.round((x.t - x.ps) / x.t * 100) : 100;
+        return '<li aria-label="' + x.dims + ': ' + fmtMs(x.t) + (known ? ', Claude cost ' + fmtUsd(x.c) : '') + (x.failed ? ', failed' : '') + '" style="display: grid; grid-template-columns: 76px 1fr 56px' + (known ? ' 52px' : '') + '; align-items: center; gap: 10px"><span style="color: ' + (x.failed ? 'var(--err)' : 'var(--text)') + '; font-weight: 500">' + x.dims + '</span>' +
+          '<span aria-hidden="true" style="height: 6px; border-radius: 3px; background: var(--well-2); overflow: hidden"><span style="display: flex; height: 100%; width: ' + barW + '%"><span style="width: ' + claudeW + '%; background: var(--accent)"></span><span style="flex: 1; background: var(--line-strong)"></span></span></span>' +
+          '<span style="text-align: right">' + fmtMs(x.t) + '</span>' + (known ? '<span style="text-align: right">' + fmtUsd(x.c) + '</span>' : '') + '</li>';
+      }).join('') + '</ul>' +
+      '<div style="display: grid; grid-template-columns: 76px 1fr 56px' + (known ? ' 52px' : '') + '; gap: 10px; padding-top: 8px; border-top: 1px solid var(--line); color: var(--text); font-weight: 500"><span>Total</span><span></span><span style="text-align: right">' + fmtMs(totT) + '</span>' + (known ? '<span style="text-align: right">' + fmtUsd(totC) + '</span>' : '') + '</div></div>';
+  }
+  return h + '</div>';
 }
 
 // ---------- done ----------
@@ -340,25 +627,28 @@ function done() {
   var many = grouped();
   S.rows.forEach(function (r) {
     if (!inTab(r)) return;
-    var ok = r.status === 'built' && r.png, img = ok ? '<img alt="' + dims(r.name) + '" src="' + S.filesBase + encodeURIComponent(r.png) + '&v=' + encodeURIComponent(String(ver)) + '" style="max-width: 100%; max-height: 100%; display: block; border-radius: 2px; box-shadow: 0 0 0 1px var(--line)">'
-      : sketch(r, 70, 80, { empty: true, bg: 'var(--err-soft)', shadow: '0 0 0 1px var(--err)', r: 2 });
+    var ok = r.status === 'built' && r.png, img = ok ? '<img alt="' + dims(r.name) + '" src="' + fileUrl(r.png) + '" style="max-width: 100%; max-height: 100%; display: block; border-radius: 2px; box-shadow: 0 0 0 1px var(--line)">'
+      : sketch(r, 100, 92, { empty: true, bg: 'var(--err-soft)', shadow: '0 0 0 1px var(--err)', r: 2 });
     var tw = many ? Math.round(Math.min(200, Math.max(76, 80 * r.w / r.h + 18))) : 0, th = many ? Math.round(Math.min(100, Math.max(52, (tw - 18) * r.h / r.w + 18))) : 120;
     tiles += '<li style="display: flex; flex-direction: column; gap: ' + (many ? 6 : 8) + 'px' + (many ? '; width: ' + tw + 'px' : '') + '"><button type="button" ' + (ok ? 'data-a="preview" data-v="' + esc(r.name) + '" title="Preview ' + dims(r.name) + '"' : 'disabled') + ' style="height: ' + th + 'px; border-radius: ' + (many ? 10 : 12) + 'px; background: var(--well); border: 1px solid ' + (ok ? 'var(--line)' : 'var(--err)') + '; display: flex; align-items: center; justify-content: center; padding: ' + (many ? 9 : 10) + 'px; box-sizing: border-box; width: 100%">' + img + '</button>' +
-      '<div style="display: flex; align-items: center; gap: 8px; padding: 0 2px"><span style="font-size: ' + (many ? 12.5 : 13.5) + 'px; font-weight: 500; font-variant-numeric: tabular-nums">' + dims(r.name) + '</span></div>' +
-      (!ok ? note(r.name, 'var(--err)', 'Failed', '<span>' + esc(r.error || 'Photoshop could not build this size.') + '</span><button type="button" data-a="retry" data-v="' + r.name + '" style="align-self: flex-start; height: 30px; padding: 0 12px; border-radius: 8px; ' + BTN + '; font-size: 12.5px">Retry this size</button>')
-        : r.warn ? note(r.name, 'var(--warn)', 'Note', esc(r.warn)) : '') + '</li>';
+      '<div style="display: flex; flex-direction: column; gap: 2px; padding: 0 2px"><span style="font-size: ' + (many ? 12.5 : 13.5) + 'px; font-weight: 500; font-variant-numeric: tabular-nums">' + dims(r.name) + '</span>' + (!ok ? '<span style="font-size: 12px; font-weight: 500; color: var(--err)">Failed</span>' : '') + '</div>' +
+      (ok && r.warn ? note(r.name, 'var(--warn)', 'Note', esc(r.warn)) : '') + '</li>';
   });
+  var fails = failed.map(function (r) {
+    return '<div style="display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--well)"><div style="display: flex; flex-direction: column; gap: 4px"><div style="font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums">' + dims(r.name) + " didn't build</div><div style=\"font-size: 13.5px; line-height: 1.5; color: var(--text-2)\">" + esc(r.error || 'Photoshop could not build this size.') + '</div></div>' +
+      '<div style="display: flex; flex-wrap: wrap; gap: 8px"><button type="button" data-a="retry" data-v="' + r.name + '" style="height: 34px; padding: 0 14px; border-radius: 9px; ' + BTN + '; font-size: 13px">Retry this size</button></div></div>';
+  }).join('');
   var title = partial ? (n - failed.length) + ' of ' + n + ' sizes ready' : n + (n === 1 ? ' size ready' : ' sizes ready');
   var dirShow = (S.dir || '').replace(/^\/Users\/[^/]+/, '~');
-  return '<div style="padding: 20px; display: flex; flex-direction: column; gap: 18px"><div style="display: flex; flex-direction: column; gap: 6px"><h2 style="margin: 0; display: flex; align-items: center; gap: 10px; font-family: var(--sans); font-size: 18px; font-weight: 500; letter-spacing: -0.01em; font-variant-numeric: tabular-nums"><span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 50%; background: ' + (partial ? 'var(--warn-soft)' : 'var(--ok-soft)') + '; color: ' + (partial ? 'var(--warn)' : 'var(--ok)') + '; display: flex; align-items: center; justify-content: center; flex: none">' + (partial ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 6v7M12 17.5v.5"></path></svg>' : I.check(12)) + '</span>' + title + '</h2>' +
-    '<div style="display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--text-3)">' + I.folder + '<button type="button" data-a="openFolder" title="Open in Finder" style="border: 0; background: transparent; padding: 0; color: var(--text-3); font-family: var(--mono); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; text-align: left">' + esc(dirShow) + '</button><button type="button" data-a="copyPath" style="height: 26px; padding: 0 6px; border-radius: 6px; border: 0; background: transparent; color: var(--accent-text); font-size: 12.5px; font-weight: 500; flex: none">' + (L.copied ? 'Copied' : 'Copy path') + '</button></div></div>' +
+  return '<div style="padding: 20px; display: flex; flex-direction: column; gap: 18px"><div style="display: flex; flex-direction: column; gap: 6px"><h2 style="margin: 0; display: flex; align-items: center; gap: 10px; font-family: var(--serif); font-size: 20px; font-weight: 500; font-variant-numeric: tabular-nums"><span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 50%; background: ' + (partial ? 'var(--warn-soft)' : 'var(--ok-soft)') + '; color: ' + (partial ? 'var(--warn)' : 'var(--ok)') + '; display: flex; align-items: center; justify-content: center; flex: none">' + (partial ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 6v7M12 17.5v.5"></path></svg>' : I.check(12)) + '</span>' + title + '</h2>' +
+    '<div style="display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--text-3)">' + I.folder + '<button type="button" data-a="openFolder" title="Open in Finder" style="border: 0; background: transparent; padding: 0; color: var(--text-3); font-family: var(--mono); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; text-align: left">' + esc(dirShow) + '</button><button type="button" data-a="copyPath" style="height: 26px; padding: 0 6px; border-radius: 6px; border: 0; background: transparent; color: var(--accent-text); font-size: 12.5px; font-weight: 500; flex: none">' + (L.copied ? 'Copied' : 'Copy path') + '</button></div></div>' + fails +
     (many ? searchBox() + '<div class="galwrap" style="position: relative"><div id="gal" class="gal" style="max-height: max(240px, calc(100vh - 440px)); overflow-y: auto; margin: 0 -6px; padding: 2px 6px 8px">' + (tiles ? '<ul aria-label="Finished sizes" style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px 12px">' + tiles + '</ul>' : '<p style="margin: 0; padding: 24px 0; text-align: center; font-size: 13px; color: var(--text-3)">No size matches ' + esc(L.q) + '</p>') + '</div><span class="galmore" aria-hidden="true">Scroll for more<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></span></div>'
       : '<ul aria-label="Finished sizes" style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px 10px">' + tiles + '</ul>') + brandLine() + costLine() + '</div>' +
     footer('<button type="button" data-a="newJob" style="height: 40px; padding: 0 14px; border-radius: 10px; border: 0; background: transparent; color: var(--text-2); font-size: 14px; font-weight: 500">New job</button><button type="button" data-a="adaptMore" style="height: 40px; padding: 0 16px; border-radius: 10px; ' + B2 + '; font-size: 14px">Adapt more sizes</button>', '; justify-content: flex-end');
 }
 
 function searchBox() {
-  return '<label style="display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: 9px; border: 1px solid transparent; background: var(--well); box-sizing: border-box; color: var(--text-3); margin-bottom: 6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search sizes</span><input id="q" type="search" value="' + esc(L.q || '') + '" placeholder="Search sizes" style="border: 0; outline: 0; background: transparent; color: var(--text); font-size: 13px; width: 100%"></label>';
+  return '<label style="display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: 9px; border: 1px solid transparent; background: var(--well); box-sizing: border-box; color: var(--text-3); margin-bottom: -6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search sizes</span><input id="q" type="search" value="' + esc(L.q || '') + '" placeholder="Search sizes" style="border: 0; outline: 0; background: transparent; color: var(--text); font-size: 13px; width: 100%"></label>';
 }
 
 // ---------- render ----------
@@ -378,8 +668,15 @@ function render() {
   root.innerHTML = '<div class="pa ' + theme() + '" style="min-height: 100vh; background: var(--chat); padding: 16px 12px 40px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; color: var(--text)"><section aria-label="PSD Adapt" style="width: 100%; max-width: 680px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden">' + header() + body + '</section>' + lightbox() + '</div>';
   opened.forEach(function (id) { var d = document.getElementById(id); if (d) d.open = true; });
   var g1 = document.getElementById('gal'); if (g1) { g1.scrollTop = gTop; galEnd(); }
+  // each layout strip opens on the chosen layout (a rebuild would otherwise reset it to the first)
+  Array.prototype.forEach.call(root.querySelectorAll('.pa-snap'), function (el) {
+    el.style.scrollBehavior = 'auto'; el.scrollLeft = (+el.getAttribute('data-k') || 0) * el.clientWidth; el._at = el.scrollLeft; el.style.scrollBehavior = '';
+  });
   if (aid) { var el = document.getElementById(aid); if (el) { el.focus(); try { el.setSelectionRange(ss, se); } catch (e) {} } }
 }
+// renders from the plugin wait while a layer is dragged or a layout strip is being swiped
+var snapBusy = 0, snapT = {};
+function safeRender() { if (drag) return; if (Date.now() - snapBusy < 450) { setTimeout(safeRender, 200); return; } render(); }
 
 // ---------- events ----------
 function setSizes(list) { act('sizes', { sizes: list.join(', '), sizeSrc: S.sizeSrc || {} }); S.sizes = list.join(', '); render(); }
@@ -391,6 +688,17 @@ function addCustom() {
   L.custom = ''; L.customErr = false; setSizes(have);
 }
 function pickFile(accept, multiple, cb) { var i = document.createElement('input'); i.type = 'file'; i.accept = accept; i.multiple = !!multiple; i.onchange = function () { cb(Array.prototype.slice.call(i.files || [])); }; i.click(); }
+function snapEl(name) { return root.querySelector('.pa-snap[data-n="' + CSS.escape(name) + '"]'); }
+function snapBy(name, dir) { var el = snapEl(name); if (el) el.scrollBy({ left: dir * el.clientWidth, behavior: 'smooth' }); }
+// a strip came to rest: pick the layout in view (only a real change; the backend's pick also un-approves)
+function settle(el) {
+  if (!el.isConnected) return;
+  var r = rowOf(el.getAttribute('data-n')); if (!r || r.options.length < 2) return;
+  var k = Math.max(0, Math.min(r.options.length - 1, Math.round(el.scrollLeft / Math.max(1, el.clientWidth))));
+  if (k === r.choice || r.status === 'building') { if (k !== r.choice) render(); return; }
+  var o = r.options[k]; r.choice = k; r.items = o.items; r.note = o.note; r.warn = o.warn; r.status = 'planned'; r.png = undefined; r.reviewed = false;
+  act('pick', { name: r.name, k: k }); render();
+}
 var handlers = {
   pickPsd: function () { act('pickPsd'); },
   removePsd: function () { act('removePsd'); },
@@ -410,12 +718,14 @@ var handlers = {
   toSetup: function () { S.stage = 'inputs'; render(); act('toSetup'); },
   approve: function (v) { var r = rowOf(v); if (r) r.status = r.status === 'approved' ? 'planned' : 'approved'; render(); act('approve', { name: v }); },
   approveAll: function () { S.rows.forEach(function (r) { r.status = 'approved'; }); render(); act('approveAll'); },
-  edit: function (v) { var r = rowOf(v); if (!r) return; L.edit = v; L.items = JSON.parse(JSON.stringify(r.items || [])); L.sel = null; L.toolOpen = false; L.lastDel = null; L.askText = ''; L.askSent = false; render(); window.scrollTo({ top: 0, behavior: 'instant' }); var c = document.getElementById('canvas'); if (c) c.scrollIntoView({ block: 'center' }); },
+  toggleWarn: function (v) { L.warnOpen[v] = !L.warnOpen[v]; render(); },
+  snapPrev: function (v) { snapBy(v, -1); },
+  snapNext: function (v) { snapBy(v, 1); },
+  edit: function (v) { var r = rowOf(v); if (!r) return; L.edit = v; L.items = JSON.parse(JSON.stringify(r.items || [])); L.sel = null; L.lastDel = null; L.askText = ''; L.askSent = false; render(); window.scrollTo({ top: 0, behavior: 'instant' }); var c = document.getElementById('canvas'); if (c) c.scrollIntoView({ block: 'center' }); },
   cancelEdit: function () { L.edit = null; render(); },
   saveEdit: function () { act('saveEdit', { name: L.edit, items: L.items }); L.edit = null; render(); },
-  toggleTools: function () { L.toolOpen = !L.toolOpen; render(); },
   toggleHide: function () { L.items.forEach(function (i) { if (i.key === L.sel) i.hidden = !i.hidden; }); render(); },
-  deleteLayer: function () { var idx = -1; L.items.forEach(function (i, k) { if (i.key === L.sel) idx = k; }); if (idx >= 0) { L.lastDel = L.items[idx]; L.lastDelAt = idx; L.items.splice(idx, 1); L.sel = null; L.toolOpen = false; render(); } },
+  deleteLayer: function () { var idx = -1; L.items.forEach(function (i, k) { if (i.key === L.sel) idx = k; }); if (idx >= 0) { L.lastDel = L.items[idx]; L.lastDelAt = idx; L.items.splice(idx, 1); L.sel = null; render(); } },
   undoDelete: function () { if (L.lastDel) { L.items.splice(L.lastDelAt, 0, L.lastDel); L.sel = L.lastDel.key; L.lastDel = null; render(); } },
   sendAsk: function () { if (!L.askText.trim()) return; act('ask', { name: L.edit, text: L.askText.trim(), items: L.items }); L.askText = ''; L.askSent = true; var r = rowOf(L.edit); if (r) r.changing = true; render(); },
   build: function () { S.stage = 'building'; S.psConnected = true; render(); act('build'); },
@@ -424,6 +734,7 @@ var handlers = {
   retry: function (v) { act('retry', { name: v }); },
   copyPath: function () { act('copyPath'); L.copied = true; render(); setTimeout(function () { L.copied = false; render(); }, 1800); },
   openFolder: function () { act('openFolder'); },
+  toggleCost: function () { L.costOpen = !L.costOpen; render(); },
   preview: function (v) { L.preview = v; render(); },
   previewClose: function () { L.preview = null; render(); },
   previewStep: function (v) { var list = shown().map(function (r) { return r.name; }), i = list.indexOf(L.preview); if (i >= 0) { L.preview = list[(i + Number(v) + list.length) % list.length]; render(); } },
@@ -434,7 +745,15 @@ var handlers = {
   adaptMore: function () { L.edit = null; act('adaptMore'); }
 };
 function galEnd() { var g = document.getElementById('gal'); if (g) g.parentNode.classList.toggle('end', g.scrollTop + g.clientHeight >= g.scrollHeight - 4); }
-root.addEventListener('scroll', function (e) { if (e.target.id === 'gal') galEnd(); }, true);
+root.addEventListener('scroll', function (e) {
+  var t = e.target; if (!t || !t.classList) return;
+  if (t.id === 'gal') galEnd();
+  if (t.classList.contains('pa-snap') && t.hasAttribute('data-n')) {
+    if (Math.abs(t.scrollLeft - t._at) < 1) return; // our own restore after a render
+    t._at = -1; snapBusy = Date.now();
+    var n = t.getAttribute('data-n'); clearTimeout(snapT[n]); snapT[n] = setTimeout(function () { settle(t); }, 160);
+  }
+}, true);
 window.addEventListener('resize', galEnd);
 root.addEventListener('click', function (e) {
   var b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
@@ -448,6 +767,7 @@ root.addEventListener('input', function (e) {
   if (e.target.id === 'ask') { var was = !!L.askText.trim(); L.askText = e.target.value; if (was !== !!L.askText.trim()) render(); }
 });
 document.addEventListener('keydown', function (e) {
+  if (L.edit && L.sel && e.key === 'Escape' && e.target.id !== 'ask') { L.sel = null; render(); return; }
   if (!L.preview) return;
   if (e.key === 'Escape') handlers.previewClose();
   if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') handlers.previewStep(e.key === 'ArrowLeft' ? -1 : 1);
@@ -467,14 +787,17 @@ root.addEventListener('drop', function (e) {
   L.uploading = f.name; render();
   upload(f).then(function (r) { L.uploading = ''; if (r.ok) act('setPsd', { path: r.path }); }).catch(function () { L.uploading = ''; S.error = 'Could not copy that file. Use Choose file instead.'; render(); });
 });
-// editor: drag to move, corners to resize (in the size's own pixels)
+// editor: drag to move, corners to resize (in the size's own pixels); a press on empty canvas area clears the selection
 var drag = null;
 root.addEventListener('pointerdown', function (e) {
-  var l = e.target.closest('.ed-l'); if (!l || !L.edit) return;
+  if (!L.edit) return;
+  var l = e.target.closest('.ed-l');
+  if (!l) { if (L.sel && !e.target.closest('button, a, input, textarea, [data-keep-sel]')) { L.sel = null; render(); } return; }
   var key = l.getAttribute('data-k'), it = null; L.items.forEach(function (i) { if (i.key === key) it = i; }); if (!it) return;
-  if (L.sel !== key) { L.sel = key; L.toolOpen = false; render(); l = root.querySelector('.ed-l[data-k="' + CSS.escape(key) + '"]'); }
+  var corner = e.target.getAttribute('data-c');
+  if (L.sel !== key) { L.sel = key; render(); l = root.querySelector('.ed-l[data-k="' + CSS.escape(key) + '"]'); }
   var cv = document.getElementById('canvas'), r = rowOf(L.edit), k = r.w / cv.clientWidth;
-  drag = { it: it, el: l, corner: e.target.getAttribute('data-c'), x: e.clientX, y: e.clientY, box: it.box.slice(), k: k, r: r };
+  drag = { it: it, el: l, corner: corner, x: e.clientX, y: e.clientY, box: it.box.slice(), k: k, r: r };
   l.setPointerCapture(e.pointerId); e.preventDefault();
 });
 root.addEventListener('pointermove', function (e) {
@@ -496,7 +819,7 @@ function poll() {
       ver = r.v; var prevChanging = L.edit && rowOf(L.edit) && rowOf(L.edit).changing;
       S = r.state && r.state.stage ? clean(r.state) : S; L.loaded = true;
       if (L.edit) { var row = rowOf(L.edit); if (prevChanging && row && !row.changing) L.items = JSON.parse(JSON.stringify(row.items || [])); }
-      if (!drag) render();
+      safeRender();
     }
   }).catch(function () { lost++; if (lost === 3) render(); }).then(function () { setTimeout(poll, lost > 3 ? 1500 : 350); });
 }

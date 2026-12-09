@@ -1,9 +1,9 @@
 ---
 name: planning
-description: PSD Adapt — plan, change and review size adaptations of a master PSD. Use whenever a message starts with "[psd-adapt]" (sent by the PSD Adapt side panel), or the user asks to adapt a PSD into sizes.
+description: PSD Adapt — plan and change size adaptations of a master PSD (the review is the psd-adapt:review skill). Use whenever a message starts with "[psd-adapt]" (sent by the PSD Adapt side panel), or the user asks to adapt a PSD into sizes.
 ---
 
-# PSD Adapt: planning and review
+# PSD Adapt: planning
 
 The designer works in the **PSD Adapt panel** (a page in the Browser pane, opened with `/psd-adapt`). The panel collects inputs, shows your plans as sketches, lets the designer edit and approve them, and runs Photoshop.
 
@@ -14,12 +14,17 @@ If the user asks for adaptations in chat without the panel, tell them to type `/
 ## Hard rules
 
 1. **Never show or invent what the master hides.** Use only what is visible in the master. If the photo shows a model from the waist down, every size stays waist down. Background extension may only add plain background, never people, body parts, products or objects.
-2. **Edges that cut the subject stay on the canvas edge.** Look at the master preview. For every side where the photo cuts through the subject (a body, product or object crossing the photo edge), add that side to `keepEdges`. Only sides that show plain background may be extended.
+2. **Anything the canvas cuts stays cut on the same edge.** Look at the master preview. For every element the master's canvas edge cuts (a photo cutting through a body or product, a decoration or plate running off the edge), add those sides to its `keepEdges`: the cut side then sits exactly on the same canvas edge in every size. Never float a cut side inside the canvas, and never start a box past the edge to "bleed" it by hand. If that edge has no room for it in a size, leave the element out and say why. Only photo sides that show plain background may be extended.
 3. **Text scales with the design.** No fixed font-size rules. A text block keeps about the same share of the canvas as in the master and stays in proportion with the rest of the layout. Judge it by eye on the built picture.
 4. **Text never sits on the subject or a busy area.** It goes on plain background or on its own plate.
 5. Keep the brand's arrangement from past adapts whenever they exist.
-7. **Stay close to the master.** Every size should read as the same design: keep the master's arrangement (what sits where, and which elements belong together on a card, plate or frame) and use the background for spare room. This is about arrangement, not scale: there is no fixed scale, and each element (text, product, logo) can be sized on its own, judged by eye. Leaving a secondary element out (with its reason in the note) is fine. Do not move elements out of the group they sit in or invent a new composition, unless the size's shape leaves no other way (a strip banner like 728x90); even then keep each group together.
 6. **Missing fonts:** when `master.missingFonts` is not empty, never resize text layers (fit `none` or `keep` for any block holding text). Moving keeps the original look; resizing makes Photoshop swap the font.
+7. **Stay close to the master.** Every size should read as the same design: keep the master's arrangement (what sits where, and which elements belong together on a card, plate or frame) and use the background for spare room. This is about arrangement, not scale: there is no fixed scale, and each element (text, product, logo) can be sized on its own, judged by eye. Leaving a secondary element out (with its reason in the note) is fine. Do not move elements out of the group they sit in or invent a new composition, unless the size's shape leaves no other way (a strip banner like 728x90); even then keep each group together. A container is not a rigid group: extend it (rule 11) and place its content inside it.
+8. **The background is the bottom layer that covers the whole canvas.** Give `role: "background"` only to a solid layer (a photo, a colour, a texture) that covers the master's canvas. A pattern, overlay, glow or texture with see-through parts that sits on it is a normal item placed after it (same box, `fit: "cover"`). When the background layer covers the whole size, set the row's `fill: false`: nothing needs extending, and see-through parts must never be filled.
+9. **Decorations never cover copy, logo or product.** Ribbons, stars, confetti, lines and similar sit in free space or overlap only what they overlap in the master (a frame edge, the background).
+10. **Content stays inside its container.** Elements that sit on a card, plate or frame in the master stay inside it with even padding, at least about 4% of the size's short side.
+11. **A container takes the shape of the size.** A card, plate or frame whose own picture has a repeating or plain edge (a scalloped card, a rounded panel, a plate) gets its own item with `fit: "extend"`: it fills its box by repeating its middle, so its edge pattern stays even. Then place the content in it in separate items, arranged for that shape: a wide card can hold the offer on one side and the product on the other, a tall card stacks them; keep the master's reading order and alignment. Do not leave a small square card floating in a wide or tall size. `extend` needs exactly one picture layer.
+12. **No element crowds the canvas.** Keep a margin of at least about 4% of the short side between content and the canvas edges, except where the master itself puts that element flush on an edge (a logo tab hanging from the top, a cut decoration). In a one-row strip (like 728x90) text keeps the same treatment: the offer block uses at most about 70% of the strip's height, centred, with clear space above and below.
 
 ## 0. Understand the master first (before any plan)
 
@@ -58,20 +63,24 @@ Call `psd_adapt_brand({ brand, text, saved })` where `saved` lists only the rule
 1. Call `psd_adapt_job`. It gives `inventory` (JSON file), `preview` (PNG of the master), `refFiles`, `refLink`, `sizes`, `master`, `brand`. Then read the brand notes (see Brand memory).
 2. Read the inventory file and look at the preview image. `units` are what you can place: each has `id`, `name`, `kind` (text, smartobject, pixel, group, fill), `bounds` [left, top, right, bottom] in master px, and `text` and `fontSize` for text.
 3. Past adapts: look at every reference image in `refFiles` (Read them; for a PSD reference, use the inventory script on it only if needed). If there is a `refLink`, open it with any browser or web tool you have and look at the adaptations there. Copy their choices: what is kept or dropped per size, where the logo, text and product sit. If there are none, use common practice for each size (for example, 728x90 is one row: logo, headline, button; tiny sizes drop secondary text).
-4. For every size, write a row:
+4. For every size, plan **one to three layouts**. The designer flips through them in the panel and picks one.
+   - **Layout 1 is your recommendation**: the one closest to the master (hard rule 7). Every size has it.
+   - **Add layouts 2 and 3 only when they are genuinely good**: a real alternative (the product on the other side, text above instead of beside, a different element dropped for room) that obeys every hard rule, keeps the master's elements, groups and reading order, and that a designer could pick without regret. Never force one: a small nudge of layout 1, or a layout that breaks a rule or looks worse, is not an option. When the size's shape allows only one good way (a thin strip, or a shape very close to the master's), send just layout 1.
+   - Each layout is `{ note, warn?, items }` as described below; the size's `options` lists them in order, best first.
+   Write each layout like this:
    - `name` "300x250", `w`, `h`, `note`: one plain sentence on what the layout does ("Photo keeps its shape on the right and is extended to the left edge."), `warn`: one plain sentence only when something needs the designer's eye, such as an element left out and why ("Pointer left out: the photo is too short for it."), `fill`: true unless no background should be extended.
    - `items`: one per placed block. `ids` are unit ids. Several ids in one item move as one rigid block with one scale. Use that for things that must stay together (a line with its label). Units not listed are left out of that size.
      - `box` [x, y, w, h] in output px is **where the block will really sit**. For `contain`, give the box the block's own aspect ratio (from its bounds) so the sketch is true.
-     - `fit`: `contain` (whole block inside the box), `cover` (fills the box, cropped by the canvas), `stretch` (for plain plates and solid fills only), `none` (no scaling; use it for text you size with `text`).
+     - `fit`: `contain` (whole block inside the box), `cover` (fills the box, cropped by the canvas), `stretch` (for plain plates and solid fills only), `none` (no scaling; use it for text you size with `text`). `extend` (one card, plate or frame layer fills the box by repeating its middle; see rule 11).
      - `align` within the box: center (default), top, bottom, left, right, top-left, and so on.
-     - `role: "background"` on the main photo or background picture; the space it leaves empty is extended with plain background.
-     - `keepEdges` for the photo: see hard rule 2.
-     - **Callouts and other linked groups**: put all their ids in ONE item so they scale as one rigid block. Their inner alignment then stays as in the master; don't re-set those fonts with `text`. Choose the box size so the block keeps its share of the canvas from the master.
+     - `role: "background"` on the main photo or background picture (see hard rule 8); the space it leaves empty is extended with plain background when `fill` is true.
+     - `keepEdges` for every element the master's canvas cuts: see hard rule 2. The build puts those sides flush on the canvas edge; the box sets the size.
+     - **Callouts and other linked groups** (a pointer with its label, a badge with its text; not a container with content, see rule 11): put all their ids in ONE item so they scale as one rigid block. Their inner alignment then stays as in the master; don't re-set those fonts with `text`. Choose the box size so the block keeps its share of the canvas from the master.
      - `attach` keeps a pointer on the product (the build shrinks the block if needed so it stays inside the canvas; place the photo so the tip has room): `{ "to": "<key of the photo item>", "at": [x, y], "tip": [x, y] }`, both in master px (normally the same point: the pointer's tip). The build then places the block so its tip lands on that spot of the photo, wherever the photo went. The box sets only the size.
      - `keepEdges` sides may be cropped by the canvas (move the photo past the edge) but never pulled inside it.
      - `text`: `{ "<layerId>": { "size": px, "width": px } }`. `size` sets the real font size. `width` turns it into a text box that wraps lines at that width. Put a text plate ("Text Background") in its own `stretch` item sized to the text box plus padding.
-   - `label` and `kind` (photo, logo, text, button, shape, other) are for the sketch only.
-5. Send each size with `psd_adapt_rows({ row })` as soon as it is planned, one at a time, so the panel shows progress. In chat, write one line at the end: "Plans for N sizes are in the panel. Check each one and approve."
+   - `label` and `kind` say what the block is; the panel draws it with that kind's icon and colour, and the checks use it. Kinds: `bg` (background picture or colour), `photo` (product or object), `model` (person), `logo`, `headline`, `sub` (subheadline), `body` (body text), `claim` (offer or claim line), `price`, `badge` (a sticker such as "-50%"), `cta` (button), `icons` (a row of icons), `foot` (small print, footnote, legal), `shape` (decoration: ribbons, stars, lines, frames, cards). A texture, pattern or glow laid over the whole background is `bg` too. A block of several layers takes the kind of its main part.
+5. Send each size with `psd_adapt_rows({ row: { name, w, h, fill, options: [layout1, …] } })` (one, two or three layouts) as soon as its layouts are planned, one at a time, so the panel shows progress. The result may list facts to check for that size (things past the canvas, overlaps, tight edges, gaps): fix each real problem and send the row again before planning the next size. In chat, write one line at the end: "Plans for N sizes are in the panel. Check each one and approve."
 
 ## Sizes from a brief (message: "uploaded a brief")
 
@@ -79,21 +88,8 @@ Read the file (PDF, Word, Excel, image). List every ad size it asks for in pixel
 
 ## 2. Change (message: "Change <size>: …")
 
-Call `psd_adapt_job` (the row already holds the designer's dragged positions). Apply the request, keep everything else, and send the row back with `psd_adapt_rows({ row })`. Reply in one line.
+Call `psd_adapt_job` (the row already holds the designer's dragged positions). Apply the request to the size's current layout (the row's `items`, which is the layout the designer picked), keep everything else, and send it back with `psd_adapt_rows({ row: { name, w, h, fill, note, warn, items } })`, without `options`: that replaces only the picked layout. Reply in one line.
 
 ## 3. Review (message: "Photoshop built …")
 
-Work in batches of 5 sizes (one batch if there are 5 or fewer): look at the 5 PNGs, then call `psd_adapt_reviewed({ names })` for those 5 so the panel shows progress, then the next batch. Fix the sizes that need it as you go or after the last batch.
-
-For each built size:
-1. Look at its PNG (`png` path in the rows from `psd_adapt_job`). Check like a senior designer:
-   - text overlapping the subject or a busy area
-   - text out of proportion with the size compared with the master (too big or too small for its share of the canvas)
-   - text, logo or product cut by the edge
-   - awkward empty bands, or crowded or unbalanced layout
-   - anything that is not in the master (hard rule 1)
-   - **compared with the master**: any master element missing without a reason in the row note is a mistake: put it back. Kept relations hold (pointer on the product, text aligned on its plate as in the master).
-2. If something is off, fix that row (`psd_adapt_rows({ row })`), then rebuild only those sizes with `psd_adapt_build({ names })`. Its result gives `texts` (final font px and boxes) and the new `png`. Look again.
-3. Each size gets at most 3 fix rounds. Stop earlier once it is right.
-
-Then save brand notes if anything qualifies (see Brand memory), and call `psd_adapt_done`. Pass `notes` (plain words) only for sizes still not right after 3 rounds. In chat, write one line with the folder path.
+Follow the **psd-adapt:review** skill.

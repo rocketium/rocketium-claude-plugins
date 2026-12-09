@@ -1,6 +1,6 @@
 import { atom, read, update } from 'claude-code'
 import type { Register } from 'claude-code'
-import type { Item, Job, Metrics, Row, SizeMetric } from '../types'
+import type { Box4, Kind, Option, Item, Job, Metrics, Row, SizeMetric } from '../types'
 
 // PSD Adapt: the panel is a local web page (ui/index.html) served by scripts/server.pl on 127.0.0.1.
 // This module holds the job, answers the page's actions, runs Photoshop, and wakes Claude when planning or review is needed.
@@ -30,10 +30,16 @@ let webStarting: Promise<{ port: number; token: string }> | null = null
 let stopFlag = false
 const run = ($: any, argv: string[], stdin?: string, timeoutMs = 600000) => $.process.run(argv, { stdin, timeoutMs })
 
+// the only files the page server will hand to the panel: pictures this job made or the designer picked
+function served(j: Job, m?: Record<string, unknown>): string[] {
+  const out = [j.preview, ...j.rows.map(r => r.png), ...Object.values(j.layerInfo ?? {}).map(l => l.thumb)]
+  if (m) for (const k of ['file', 'preview', 'video', 'sheet']) out.push(m[k] as string | undefined)
+  return [...new Set(out.filter((p): p is string => typeof p === 'string' && p.startsWith('/')))]
+}
 async function pushState($: any) {
   if (!web) return
   const j = await read($, job)
-  try { await $.http.fetch(`http://127.0.0.1:${web.port}/state?t=${web.token}`, { method: 'POST', body: JSON.stringify({ ...j, filesBase: `/file?t=${web.token}&p=` }) }) } catch { /* page server gone */ }
+  try { await $.http.fetch(`http://127.0.0.1:${web.port}/state?t=${web.token}`, { method: 'POST', body: JSON.stringify({ ...j, filesBase: `/file?t=${web.token}&p=`, _serve: served(j) }) }) } catch { /* page server gone */ }
 }
 async function set($: any, f: (x: Job) => Job) { await update($, job, f); await pushState($) }
 
@@ -73,9 +79,28 @@ async function setPsd($: any, path: string) {
   try { res = JSON.parse(r.stdout.trim()) } catch { res = { ok: false, error: (r.stderr || r.stdout).trim().slice(0, 200) } }
   if (!res.ok) { await set($, x => ({ ...x, master: { name, mb, error: 'Photoshop could not open this file. Is Photoshop installed?' } })); return }
   await set($, x => ({ ...x, inventory: inv, preview: prev, master: { name, mb, w: res.width, h: res.height, layers: res.layerCount, missingFonts: res.missingFonts ?? [] } }))
+  void layerPictures($, path, work, inv).catch(() => {})
+}
+// The edit screen shows what each unit holds: its words, or a small picture cut as the master shows it.
+async function layerPictures($: any, psd: string, work: string, inv: string) {
+  invCache = null
+  let units: (Lay & { name?: string })[] = []
+  try { units = (JSON.parse((await run($, ['cat', inv], undefined, 30000)).stdout) as { units?: (Lay & { name?: string })[] }).units ?? [] } catch { return }
+  const info: NonNullable<Job['layerInfo']> = {}
+  for (const l of units) info[l.id] = { name: String(l.name ?? '').slice(0, 80), kind: l.kind, text: l.text ? String(l.text).slice(0, 200) : undefined }
+  await set($, x => (x.psd === psd ? { ...x, layerInfo: info } : x))
+  const ids = units.filter(l => l.kind !== 'text').map(l => l.id)
+  if (!ids.length) return
+  const params = `${work}/thumbs.params.json`
+  await run($, ['bash', '-c', 'cat > "$1"', '_', params], JSON.stringify({ psd, ids, outDir: work, max: 160 }), 30000)
+  const r = await run($, ['bash', `${$.plugin.root}/scripts/ps.sh`, `${$.plugin.root}/scripts/thumbs.jsx`, params], undefined, 300000)
+  let res: { ok?: boolean; thumbs?: Record<string, string> } = {}
+  try { res = JSON.parse(r.stdout.trim()) } catch { return }
+  if (!res.ok || !res.thumbs) return
+  await set($, x => (x.psd === psd ? { ...x, layerInfo: Object.fromEntries(Object.entries(x.layerInfo ?? info).map(([id, l]) => [id, { ...l, thumb: res.thumbs![id] }])) } : x))
 }
 
-type Built = { name: string; ok: boolean; png?: string; error?: string; texts?: unknown; filled?: string }
+type Built = { name: string; ok: boolean; png?: string; error?: string; texts?: unknown; filled?: string; checks?: string[] }
 async function buildRows($: any, names: string[] | null): Promise<Built[]> {
   const cur: Job = await read($, job), root = $.plugin.root, out: Built[] = []
   stopFlag = false
@@ -98,16 +123,19 @@ async function buildRows($: any, names: string[] | null): Promise<Built[]> {
     const t0 = Date.now()
     const r = await run($, ['bash', `${root}/scripts/ps.sh`, `${root}/scripts/build.jsx`, params])
     const bms = Date.now() - t0
-    let res: { ok?: boolean; png?: string; error?: string; texts?: unknown; filled?: string } = {}
+    let res: { ok?: boolean; png?: string; error?: string; texts?: Txt[]; filled?: string; items?: { key?: string; at: Box4 }[]; notes?: string[] } = {}
     try { res = JSON.parse(r.stdout.trim()) } catch { res = { ok: false, error: (r.stderr || r.stdout).trim().slice(0, 200) } }
-    out.push({ name: row.name, ok: !!res.ok, png: res.png, error: res.error, texts: res.texts, filled: res.filled })
+    const inv = await inventory($, cur.inventory)
+    const placed = (res.items ?? []).map(g => ({ it: items.find(i => i.key === g.key), box: g.at })).filter((p): p is { it: Item; box: Box4 } => !!p.it)
+    const checks = res.ok ? [...layoutFacts(row, placed, inv, res.texts), ...(res.notes ?? []).filter(n => /extend|not found|outside|shrunk/.test(n))] : undefined
+    out.push({ name: row.name, ok: !!res.ok, png: res.png, error: res.error, texts: res.texts, filled: res.filled, checks })
     await addMetric($, [row.name], m => ({ ...m, buildMs: m.buildMs + bms, gen: m.gen + (res.filled === 'generative' ? 1 : 0) }))
     await run($, ['rm', '-f', params], undefined, 30000)
     if (!res.ok && !(await psRunning($))) {
       await set($, x => ({ ...x, stage: 'buildError', psConnected: false, rows: x.rows.map(rr => (rr.name === row.name ? { ...rr, status: 'stopped' as const, error: 'Stopped before it finished' } : rr)) }))
       return out
     }
-    await set($, x => ({ ...x, rows: x.rows.map(rr => (rr.name === row.name ? { ...rr, status: (res.ok ? 'built' : 'failed') as Row['status'], png: res.png, error: res.ok ? undefined : plainError(res.error) } : rr)) }))
+    await set($, x => ({ ...x, rows: x.rows.map(rr => (rr.name === row.name ? { ...rr, status: (res.ok ? 'built' : 'failed') as Row['status'], png: res.png, checks, error: res.ok ? undefined : plainError(res.error) } : rr)) }))
   }
   return out
 }
@@ -115,6 +143,105 @@ function plainError(e?: string) {
   if (!e) return 'Photoshop could not build this size.'
   if (/font/i.test(e)) return 'A font in this size is not installed, so Photoshop could not set the text.'
   return 'Photoshop could not build this size.'
+}
+
+// ---------- layer kinds and layout options ----------
+const KINDS: Kind[] = ['bg', 'photo', 'model', 'logo', 'headline', 'sub', 'body', 'claim', 'price', 'badge', 'cta', 'icons', 'foot', 'shape']
+const OLD_KIND: Record<string, Kind> = { text: 'headline', button: 'cta', other: 'shape' }
+function kindOf(k: unknown): Kind { const v = String(k ?? ''); return (KINDS as string[]).includes(v) ? (v as Kind) : OLD_KIND[v] ?? 'shape' }
+const CONTENT: Kind[] = ['photo', 'model', 'logo', 'headline', 'sub', 'body', 'claim', 'price', 'badge', 'cta', 'icons', 'foot']
+// the row's items are always its chosen layout: an edit writes into that layout too
+// only well-formed blocks reach the panel and Photoshop (from Claude or from the panel's editor)
+function cleanItems(items: Item[]): Item[] {
+  return (Array.isArray(items) ? items : []).filter(it => it && Array.isArray(it.box) && it.box.length === 4).map((it, i) => ({ ...it, key: String(it.key || `i${i}`).slice(0, 40), kind: kindOf(it.kind), box: it.box.map(n => Math.max(-100000, Math.min(100000, Number(n) || 0))) as Item['box'], ids: (Array.isArray(it.ids) ? it.ids : []).map(Number).filter(Number.isFinite) }))
+}
+function withItems(r: Row, items: Item[]): Row {
+  items = cleanItems(items)
+  const k = r.choice ?? 0
+  return { ...r, items, options: r.options?.map((o, i) => (i === k ? { ...o, items } : o)) }
+}
+
+// ---------- layout facts for the reviewer: measured from box maths, never a veto ----------
+type Lay = { id: number; kind: string; bounds: number[]; fontSize?: number; text?: string }
+let invCache: { path: string; W: number; H: number; by: Record<number, Lay> } | null = null
+async function inventory($: any, path?: string) {
+  if (!path) return null
+  if (invCache?.path === path) return invCache
+  try {
+    const d = JSON.parse((await run($, ['cat', path], undefined, 30000)).stdout) as { width: number; height: number; layers?: Lay[]; units?: Lay[] }
+    const by: Record<number, Lay> = {}
+    for (const l of [...(d.layers ?? []), ...(d.units ?? [])]) by[l.id] = { ...by[l.id], ...l }
+    invCache = { path, W: d.width, H: d.height, by }
+    return invCache
+  } catch { return null }
+}
+// where each planned item will really sit (contain/cover/align), from the master bounds of its layers
+function plannedBoxes(row: Row, inv: NonNullable<typeof invCache>) {
+  const out: { it: Item; box: Box4 }[] = []
+  for (const it of row.items.filter(i => !i.hidden)) {
+    let U: number[] | null = null
+    for (const id of it.ids) { const l = inv.by[id]; if (!l?.bounds) continue
+      let b = l.bounds; if (l.kind !== 'text') b = [Math.max(0, b[0]!), Math.max(0, b[1]!), Math.min(inv.W, b[2]!), Math.min(inv.H, b[3]!)]
+      if (b[2]! - b[0]! < 1 || b[3]! - b[1]! < 1) continue
+      U = U ? [Math.min(U[0]!, b[0]!), Math.min(U[1]!, b[1]!), Math.max(U[2]!, b[2]!), Math.max(U[3]!, b[3]!)] : [...b] }
+    const [bx, by, bw, bh] = it.box
+    if (!U || ['stretch', 'extend', 'keep'].includes(it.fit ?? '') || it.text) { out.push({ it, box: it.box }); continue }
+    const uw = U[2]! - U[0]!, uh = U[3]! - U[1]!, f = it.fit ?? 'contain'
+    const k = f === 'none' ? 1 : f === 'cover' ? Math.max(bw / uw, bh / uh) : Math.min(bw / uw, bh / uh)
+    const nw = uw * k, nh = uh * k, al = it.align ?? 'center'
+    let x = bx + (bw - nw) / 2, y = by + (bh - nh) / 2
+    if (al.includes('left')) x = bx; if (al.includes('right')) x = bx + bw - nw; if (al.includes('top')) y = by; if (al.includes('bottom')) y = by + bh - nh
+    out.push({ it, box: [Math.round(x), Math.round(y), Math.round(nw), Math.round(nh)] })
+  }
+  return out
+}
+type Txt = { id: number; text: string; sizePx: number }
+function layoutFacts(row: Row, placed: { it: Item; box: Box4 }[], inv: typeof invCache, texts?: Txt[]): string[] {
+  const f: string[] = [], W = row.w, H = row.h, short = Math.min(W, H), tight = Math.max(3, Math.round(short * 0.03))
+  const nm = (it: Item) => `"${it.label || it.key}"`
+  // a layer that covers the whole size (background, a texture or pattern over it) is backdrop, not a placed element
+  const fg = placed.filter(p => p.it.role !== 'background' && p.it.kind !== 'bg' && p.it.fit !== 'cover')
+  const ix = (a: Box4, b: Box4): [number, number] => [Math.max(0, Math.min(a[0] + a[2], b[0] + b[2]) - Math.max(a[0], b[0])), Math.max(0, Math.min(a[1] + a[3], b[1] + b[3]) - Math.max(a[1], b[1]))]
+  const inside = (a: Box4, b: Box4) => a[0] >= b[0] && a[1] >= b[1] && a[0] + a[2] <= b[0] + b[2] && a[1] + a[3] <= b[1] + b[3]
+  for (const { it, box: [x, y, w, h] } of fg) {
+    const out = { left: -x, top: -y, right: x + w - W, bottom: y + h - H }, ke = it.keepEdges ?? []
+    const cut = Object.entries(out).filter(([s, v]) => v > 0 && !ke.includes(s)).map(([s, v]) => `${s} ${Math.round(v)} px`)
+    if (cut.length) f.push(`${nm(it)} goes past the canvas (${cut.join(', ')}): ${Math.round(100 * Math.max(0, Math.min(x + w, W) - Math.max(x, 0)) * Math.max(0, Math.min(y + h, H) - Math.max(y, 0)) / Math.max(1, w * h))}% of it shows.`)
+    const gaps = { left: x, top: y, right: W - x - w, bottom: H - y - h }
+    const near = Object.entries(gaps).filter(([s, v]) => v > 0 && v < tight && !ke.includes(s)).map(([s, v]) => `${s} ${Math.round(v)} px`)
+    if (near.length && CONTENT.includes(it.kind)) f.push(`${nm(it)} is tight to the canvas edge (${near.join(', ')}).`)
+  }
+  for (let i = 0; i < fg.length; i++) for (let j = i + 1; j < fg.length; j++) {
+    const a = fg[i]!, b = fg[j]!, [ow, oh] = ix(a.box, b.box)
+    if (inside(a.box, b.box) || inside(b.box, a.box)) {
+      const [o, n] = inside(a.box, b.box) ? [b, a] : [a, b]
+      if (o.it.fit === 'extend' || o.it.kind === 'shape') {
+        const pad = Math.min(n.box[0] - o.box[0], n.box[1] - o.box[1], o.box[0] + o.box[2] - n.box[0] - n.box[2], o.box[1] + o.box[3] - n.box[1] - n.box[3])
+        if (pad < tight && CONTENT.includes(n.it.kind)) f.push(`${nm(n.it)} sits only ${Math.round(pad)} px inside ${nm(o.it)}.`)
+      } else f.push(`${nm(n.it)} lies on top of ${nm(o.it)} (box inside box).`)
+      continue
+    }
+    if (ow > 0 && oh > 0) f.push(`${nm(a.it)} and ${nm(b.it)} overlap by ${Math.round(ow)}x${Math.round(oh)} px (boxes; look whether the pixels touch).`)
+    else {
+      const gx = Math.max(b.box[0] - a.box[0] - a.box[2], a.box[0] - b.box[0] - b.box[2]), gy = Math.max(b.box[1] - a.box[1] - a.box[3], a.box[1] - b.box[1] - b.box[3]), g = Math.max(gx, gy)
+      const content = (it: Item) => CONTENT.includes(it.kind)
+      if (content(a.it) && content(b.it) && g < tight) f.push(`${nm(a.it)} and ${nm(b.it)} are only ${Math.round(g)} px apart.`)
+    }
+  }
+  // stacked copy: the gap between a text and the next text below it, in px and in lines of the upper text (proximity)
+  const tb = (texts ?? []).filter(t => Array.isArray((t as Txt & { box?: Box4 }).box)) as (Txt & { box: Box4 })[]
+  for (const a of tb) {
+    const below = tb.filter(b => b !== a && b.box[1] >= a.box[1] + a.box[3] - 2 && Math.min(a.box[0] + a.box[2], b.box[0] + b.box[2]) - Math.max(a.box[0], b.box[0]) > 0)
+      .sort((x, y) => x.box[1] - y.box[1])[0]
+    if (!below) continue
+    const gap = below.box[1] - a.box[1] - a.box[3]
+    const between = fg.some(p => CONTENT.includes(p.it.kind) && !['headline', 'sub', 'body', 'claim', 'foot'].includes(p.it.kind) && p.box[1] >= a.box[1] + a.box[3] - 2 && p.box[1] + p.box[3] <= below.box[1] + 2)
+    f.push(`Gap from "${String(a.text).trim().slice(0, 20)}" down to "${String(below.text).trim().slice(0, 20)}": ${Math.round(gap)} px = ${(gap / Math.max(1, Math.min(a.sizePx, below.sizePx))).toFixed(1)}x the smaller text size${between ? ' (something sits between them)' : ''}.`)
+  }
+  if (inv && texts) for (const t of texts) { const m = inv.by[t.id]; if (!m?.fontSize) continue
+    const r = (t.sizePx / short) / (m.fontSize / Math.min(inv.W, inv.H))
+    f.push(`Text "${String(t.text).trim().slice(0, 30)}" is ${t.sizePx} px: ${r.toFixed(2)}x its share of the canvas in the master.`) }
+  return f
 }
 
 async function buildAndReview($: any, names: string[] | null) {
@@ -126,7 +253,7 @@ async function buildAndReview($: any, names: string[] | null) {
   if (stopFlag) { await set($, x => ({ ...x, stage: 'review' })); return }
   await set($, x => ({ ...x, stage: 'reviewing' }))
   await mark($)
-  await wake($, `[psd-adapt] Photoshop built ${res.filter(r => r.ok).length} of ${res.length} sizes. Review them now: follow the "Review" part of the psd-adapt:planning skill (look at the PNGs in batches of 5 and call psd_adapt_reviewed after each batch, fix and rebuild with psd_adapt_rows + psd_adapt_build, at most 3 fix rounds per size), then call psd_adapt_done.`)
+  await wake($, `[psd-adapt] Photoshop built ${res.filter(r => r.ok).length} of ${res.length} sizes. Review them now: follow the psd-adapt:review skill (it gives the checks, the batches of 5, the fix rounds and when to call psd_adapt_done).`)
 }
 
 type Action = { action?: string; data?: Record<string, any> }
@@ -185,9 +312,12 @@ async function onPageAction($: any, a: Action) {
     case 'toReview': return set($, x => ({ ...x, stage: 'review' }))
     case 'approve': return set($, x => ({ ...x, rows: x.rows.map(r => (r.name === d.name ? { ...r, status: (r.status === 'approved' ? 'planned' : 'approved') as Row['status'] } : r)) }))
     case 'approveAll': return set($, x => ({ ...x, rows: x.rows.map(r => ({ ...r, status: 'approved' as const })) }))
-    case 'saveEdit': return set($, x => ({ ...x, rows: x.rows.map(r => (r.name === d.name ? { ...r, items: (d.items as Item[]) ?? r.items, status: 'approved' as const, edited: true } : r)) }))
+    case 'saveEdit': return set($, x => ({ ...x, rows: x.rows.map(r => (r.name === d.name ? withItems({ ...r, status: 'approved' as const, edited: true }, (d.items as Item[]) ?? r.items) : r)) }))
+    case 'pick': return set($, x => ({ ...x, rows: x.rows.map(r => {
+      const k = Number(d.k), o = r.options?.[k]
+      return r.name === d.name && o && r.status !== 'building' ? { ...r, choice: k, items: o.items, note: o.note, warn: o.warn, status: 'planned' as const, png: undefined, reviewed: false, checks: undefined } : r }) }))
     case 'ask': {
-      await set($, x => ({ ...x, rows: x.rows.map(r => (r.name === d.name ? { ...r, items: (d.items as Item[]) ?? r.items, changing: true } : r)) }))
+      await set($, x => ({ ...x, rows: x.rows.map(r => (r.name === d.name ? withItems({ ...r, changing: true }, (d.items as Item[]) ?? r.items) : r)) }))
       await mark($)
       return wake($, `[psd-adapt] Change ${d.name}: ${String(d.text ?? '').slice(0, 1500)}\nRead the job with psd_adapt_job (the row already holds my latest box positions; items with hidden:true are hidden), apply the change, and send the row back with psd_adapt_rows({ row }).`)
     }
@@ -251,7 +381,7 @@ export const register: Register = on => {
     })
     await $.tool.register({
       name: 'psd_adapt_rows',
-      description: 'PSD Adapt: show planned sizes in the panel. Pass `row` to add or replace one size (send them one at a time while planning), or `rows` to replace all. Each row: {name:"728x90", w, h, note (one plain sentence: what the layout does), warn? (one plain sentence when something needs the designer\'s eye, e.g. an element left out and why), fill, items:[{key, label, kind: photo|logo|text|button|shape|other, ids, box:[x,y,w,h], fit, align?, role?, keepEdges?, text?, attach?}]}.',
+      description: 'PSD Adapt: show planned sizes in the panel. Pass `row` to add or replace one size (send them one at a time while planning), or `rows` to replace all. Each row: {name:"728x90", w, h, fill, options: [up to 3 layouts, the first is your recommendation; each {note (one plain sentence: what the layout does), warn? (one plain sentence when something needs the designer\'s eye, e.g. an element left out and why), items}]}. To change only the chosen layout of a size, send {name, fill, note, warn?, items} without options. items:[{key, label, kind: bg|photo|model|logo|headline|sub|body|claim|price|badge|cta|icons|foot|shape, ids, box:[x,y,w,h], fit: contain|cover|stretch|none|extend, align?, role?, keepEdges?, text?, attach?}]}.',
       inputSchema: { type: 'object', properties: { rows: { type: 'array', items: { type: 'object' } }, row: { type: 'object' } } },
       isDeferred: false,
     })
@@ -263,7 +393,7 @@ export const register: Register = on => {
     })
     await $.tool.register({
       name: 'psd_adapt_build',
-      description: 'PSD Adapt: rebuild the named sizes in Photoshop from their current rows. Returns per size: ok, png path, final text sizes (texts), error.',
+      description: 'PSD Adapt: rebuild the named sizes in Photoshop from their current rows. Returns per size: ok, png path, final text sizes (texts), measured layout facts to check (checks), error.',
       inputSchema: { type: 'object', properties: { names: { type: 'array', items: { type: 'string' } } }, required: ['names'] },
       isDeferred: false,
     })
@@ -308,12 +438,23 @@ export const register: Register = on => {
       await addMetric($, [inp.row.name], m => (isPlan ? { ...m, planMs: m.planMs + dd.ms, planUsd: m.planUsd + dd.usd } : { ...m, reviewMs: m.reviewMs + dd.ms, reviewUsd: m.reviewUsd + dd.usd }))
     }
     // only real sizes (300x250), number-only boxes and known kinds reach the panel and Photoshop
-    const KINDS = ['photo', 'logo', 'text', 'button', 'shape', 'other']
-    const okRow = (r: Row) => !!r && /^\d{1,5}x\d{1,5}$/.test(String(r.name)) && Array.isArray(r.items)
+    const okOpts = (r: Row) => r.options == null || (Array.isArray(r.options) && r.options.length > 0 && r.options.every(o => o && Array.isArray(o.items)))
+    const okRow = (r: Row) => !!r && /^\d{1,5}x\d{1,5}$/.test(String(r.name)) && okOpts(r) && (Array.isArray(r.items) || Array.isArray(r.options))
+    const str = (v: unknown) => (v == null ? undefined : String(v).slice(0, 400))
     const norm = (r: Row, prev?: Row): Row => {
       const [w, h] = String(r.name).split('x').map(Number)
-      return { ...r, w: w!, h: h!, status: 'planned', changing: false, edited: prev?.changing ? true : r.edited,
-        items: (r.items ?? []).filter(it => it && Array.isArray(it.box) && it.box.length === 4).map((it, i) => ({ ...it, key: String(it.key || `i${i}`).slice(0, 40), kind: (KINDS.includes(it.kind) ? it.kind : 'other') as Item['kind'], box: it.box.map(n => Number(n) || 0) as Item['box'], ids: (it.ids ?? []).map(Number).filter(Number.isFinite) })) }
+      let options: Option[] | undefined, choice = 0
+      if (Array.isArray(r.options) && r.options.length) {
+        // a new set of layouts (planning): the first one is the recommendation
+        options = r.options.slice(0, 3).map(o => ({ note: str(o.note), warn: str(o.warn), items: cleanItems(o.items) }))
+        choice = Math.min(Math.max(0, Number(r.choice) || 0), options.length - 1)
+      } else if (prev?.options?.length) {
+        // a change to one size: it replaces only the chosen layout and keeps the others
+        choice = Math.min(prev.choice ?? 0, prev.options.length - 1)
+        options = prev.options.map((o, k) => (k === choice ? { note: str(r.note), warn: str(r.warn), items: cleanItems(r.items) } : o))
+      }
+      const cur = options ? options[choice]! : { note: str(r.note), warn: str(r.warn), items: cleanItems(r.items) }
+      return { ...r, w: w!, h: h!, status: 'planned', changing: false, edited: prev?.changing ? true : r.edited, options, choice: options ? choice : undefined, note: cur.note, warn: cur.warn, items: cur.items }
     }
     if ((inp.rows && !inp.rows.every(okRow)) || (inp.row && !okRow(inp.row))) return { result: 'Rejected: every row needs a name like "300x250" and an items list.' }
     await set($, j => {
@@ -326,8 +467,10 @@ export const register: Register = on => {
       const stage = j.stage === 'planning' && planned ? 'review' : j.stage === 'done' ? 'review' : j.stage
       return { ...j, rows, stage: stage as Job['stage'], error: undefined }
     })
-    const j = await read($, job)
-    return { result: `Panel shows ${j.rows.length} sizes: ${j.rows.map(r => r.name).join(', ')}` }
+    const j = await read($, job), inv = await inventory($, j.inventory)
+    const sent = inv ? j.rows.filter(r => (inp.row ? r.name === inp.row.name : true)) : []
+    const facts = sent.map(r => (r.options?.length ? r.options : [{ items: r.items }]).map((o, k, all) => { const rr = { ...r, items: o.items }; const f = layoutFacts(rr, plannedBoxes(rr, inv!), inv); return f.length ? `\nPlanned ${r.name}${all.length > 1 ? ` layout ${k + 1}` : ''}, check these: ${f.join(' ')}` : '' }).join('')).join('')
+    return { result: `Panel shows ${j.rows.length} sizes: ${j.rows.map(r => r.name).join(', ')}${facts}` }
   })
 
   on('tool.run', { tool: 'mcp__psd-adapt__psd_adapt_sizes' }, async ($, e) => {
@@ -381,7 +524,7 @@ export const register: Register = on => {
     const all = (await read($, job)).rows.map(r => r.name)
     await addMetric($, all, (m, k) => ({ ...m, reviewMs: m.reviewMs + dd.ms * k, reviewUsd: m.reviewUsd + dd.usd * k }))
     const cur = await read($, job)
-    await run($, ['bash', '-c', 'rm -f "$1"/.build-*.json "$1"/inventory.params.json', '_', cur.work || cur.dir], undefined, 30000)
+    await run($, ['bash', '-c', 'rm -f "$1"/.build-*.json "$1"/inventory.params.json "$1"/thumbs.params.json', '_', cur.work || cur.dir], undefined, 30000)
     await set($, (x): Job => ({ ...x, stage: 'done', rows: x.rows.map(r => (notes[r.name] ? { ...r, warn: notes[r.name]! } : r)) }))
     return { result: `Done. Files are in ${cur.dir}` }
   })

@@ -8,7 +8,7 @@ my ($TOKEN, $UI, $UP) = @ARGV; mkdir $UP unless -d $UP; STDOUT->autoflush(1);
 my $srv = IO::Socket::INET->new(LocalAddr => '127.0.0.1', LocalPort => 0, Listen => 16, ReuseAddr => 1, Proto => 'tcp') or die "listen: $!";
 print "READY ", $srv->sockport, "\n";
 my $state = '{}'; my $ver = 0;
-my %types = (html => 'text/html; charset=utf-8', js => 'text/javascript', css => 'text/css', svg => 'image/svg+xml', png => 'image/png', json => 'application/json');
+my %types = (html => 'text/html; charset=utf-8', js => 'text/javascript', css => 'text/css', svg => 'image/svg+xml', png => 'image/png', woff2 => 'font/woff2', json => 'application/json');
 sub reply { my ($c, $code, $type, $body) = @_; $body //= '';
   print $c "HTTP/1.1 $code\r\nContent-Type: $type\r\nContent-Length: " . length($body) . "\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n$body"; }
 while (my $c = $srv->accept) {
@@ -31,7 +31,8 @@ while (my $c = $srv->accept) {
   if ($m eq 'POST' && $p eq '/action') { $body =~ s/[\r\n]+/ /g; print "$body\n"; reply($c, '200 OK', 'application/json', '{"ok":true}'); }
   elsif ($m eq 'POST' && $p eq '/state') { $state = $body; $ver++; reply($c, '200 OK', 'application/json', '{"ok":true}'); }
   elsif ($m eq 'GET' && $p eq '/file') { my $fp = $qs{p} // ''; $fp =~ s/%([0-9A-Fa-f]{2})/chr(hex($1))/eg;
-    if ($fp eq '' || $fp =~ m{\.\.} || index($state, '"' . $fp . '"') < 0 || !-f $fp) { reply($c, '404 Not Found', 'text/plain', 'not found'); }
+    my ($serve) = $state =~ /"_serve":\[(.*)\]\}\s*$/s; $serve //= '';
+    if ($fp eq '' || $fp =~ m{\.\.} || index($serve, '"' . $fp . '"') < 0 || !-f $fp) { reply($c, '404 Not Found', 'text/plain', 'not found'); }
     else { open(my $f, '<', $fp); binmode $f; local $/; my $d = <$f>; close $f; my ($ext) = $fp =~ /\.(\w+)$/; reply($c, '200 OK', $types{lc($ext // '')} // 'application/octet-stream', $d); } }
   elsif ($m eq 'GET' && $p eq '/state') { reply($c, '200 OK', 'application/json', qq({"v":$ver,"state":$state})); }
   elsif ($m eq 'GET') { my $file = $p eq '/' ? 'index.html' : substr($p, 1);
